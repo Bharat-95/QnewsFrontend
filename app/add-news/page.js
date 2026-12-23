@@ -5,7 +5,7 @@ import { useLanguage } from "../../context/languagecontext";
 import { Editor, EditorState, RichUtils } from "draft-js";
 import "draft-js/dist/Draft.css";
 import { stateToHTML } from "draft-js-export-html";
-import { uploadFileToSupabaseStorage } from "@/lib/client/storageUpload";
+import { uploadFile } from "@/lib/client/storageUpload";
 
 const Page = () => {
   const router = useRouter();
@@ -111,9 +111,8 @@ const Page = () => {
     }
 
     try {
-      // uploadFileToSupabaseStorage compresses the image (resize only, never crops).
-      const uploadedImageUrl = await uploadFileToSupabaseStorage(image, {
-        bucket: process.env.NEXT_PUBLIC_SUPABASE_BUCKET_NEWS_IMAGES || "news-images",
+      // uploadFile compresses the image (resize only, never crops).
+      const uploadedImageUrl = await uploadFile(image, {
         folder: "news-images",
       });
 

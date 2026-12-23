@@ -1,33 +1,20 @@
 import { NextResponse } from "next/server";
-import { ROLES, authErrorResponse, requireAuth } from "@/lib/server/auth";
-import { supabaseRest } from "@/lib/server/supabase";
+import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
+import { deleteVideoById, updateVideoById } from "@/lib/server/video";
 
 export async function PUT(req, { params }) {
   try {
     await requireAuth(req, { roles: ROLES.ADMIN });
     const { videoId } = await params;
-    const payload = await req.json();
+    const payload = await req.json().catch(() => ({}));
 
-    const rows = await supabaseRest("videos", {
-      method: "PATCH",
-      query: {
-        videoId: `eq.${videoId}`,
-        select: "*",
-      },
-      headers: {
-        Prefer: "return=representation",
-      },
-      body: payload,
-    });
-
-    return NextResponse.json({ success: true, data: rows?.[0] || null });
+    const data = await updateVideoById(videoId, payload);
+    if (!data) {
+      return NextResponse.json({ success: false, message: "Video not found" }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    const authRes = authErrorResponse(error);
-    if (authRes) return authRes;
-    return NextResponse.json(
-      { success: false, message: error.message || "Error updating video", error: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Error updating video");
   }
 }
 
@@ -35,21 +22,9 @@ export async function DELETE(req, { params }) {
   try {
     await requireAuth(req, { roles: ROLES.ADMIN });
     const { videoId } = await params;
-
-    await supabaseRest("videos", {
-      method: "DELETE",
-      query: {
-        videoId: `eq.${videoId}`,
-      },
-    });
-
+    await deleteVideoById(videoId);
     return NextResponse.json({ success: true });
   } catch (error) {
-    const authRes = authErrorResponse(error);
-    if (authRes) return authRes;
-    return NextResponse.json(
-      { success: false, message: error.message || "Error deleting video", error: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Error deleting video");
   }
 }

@@ -1,7 +1,6 @@
-import fs from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
-import { ROLES, authErrorResponse, requireAuth } from "@/lib/server/auth";
+import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
+import { uploadFile } from "@/lib/server/storage";
 
 export async function POST(req) {
   try {
@@ -13,18 +12,9 @@ export async function POST(req) {
       return NextResponse.json({ message: "No file provided" }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const ext = (file.name?.split(".").pop() || "bin").toLowerCase();
-    const filename = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-    const dir = path.join(process.cwd(), "public", "uploads", "greetings");
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, filename), buffer);
-
-    return NextResponse.json({ success: true, url: `/uploads/greetings/${filename}` });
+    const url = await uploadFile(file, "greetings");
+    return NextResponse.json({ success: true, url });
   } catch (error) {
-    const authRes = authErrorResponse(error);
-    if (authRes) return authRes;
-    return NextResponse.json({ success: false, message: error.message || "Upload failed" }, { status: 500 });
+    return errorResponse(error, "Upload failed");
   }
 }

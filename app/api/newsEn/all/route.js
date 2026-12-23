@@ -1,20 +1,12 @@
+import { errorResponse } from "@/lib/server/auth";
 import { NextResponse } from "next/server";
-import { supabaseRest } from "@/lib/server/supabase";
+import { getAllNews } from "@/lib/server/news";
 
+// Returns a bare array (not { data }), as it always has.
 export async function GET() {
   try {
-    const data = await supabaseRest("news", {
-      query: {
-        select: "*",
-        order: "createdAt.desc",
-      },
-    });
-
-    return NextResponse.json(data || []);
+    return NextResponse.json(await getAllNews());
   } catch (error) {
-    return NextResponse.json(
-      { message: error.message || "Failed to fetch all news", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Failed to fetch all news");
   }
 }

@@ -1,26 +1,22 @@
 import { NextResponse } from "next/server";
-import { supabaseRpc } from "@/lib/server/supabase";
+import { errorResponse } from "@/lib/server/auth";
+import { unlikeNews } from "@/lib/server/news";
 
 export async function PUT(req, { params }) {
   try {
     const { newsId } = await params;
-    const { userEmail } = await req.json();
+    const { userEmail } = await req.json().catch(() => ({}));
 
     if (!userEmail) {
       return NextResponse.json({ message: "userEmail is required" }, { status: 400 });
     }
 
-    const updated = await supabaseRpc("unlike_news", {
-      p_news_id: newsId,
-      p_user_email: userEmail,
-    });
-
-    if (!updated) {
+    const data = await unlikeNews(newsId, String(userEmail));
+    if (!data) {
       return NextResponse.json({ message: "News not found" }, { status: 404 });
     }
-
-    return NextResponse.json({ success: true, data: updated });
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    return NextResponse.json({ message: error.message || "Unlike failed", details: error.data || null }, { status: error.status || 500 });
+    return errorResponse(error, "Unlike failed");
   }
 }

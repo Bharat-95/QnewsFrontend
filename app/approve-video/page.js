@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import CustomModal from "../../components/CustomModal.js"; 
 import Image from "next/image.js";// Assuming you have a CustomModal component
-import { uploadFileToSupabaseStorage } from "@/lib/client/storageUpload";
+import { uploadFile } from "@/lib/client/storageUpload";
 
 // Inside your main component
 
@@ -76,8 +76,7 @@ const VideoApproval = () => {
       try {
         let thumbnailUrl = selectedVideo.thumbnail;
         if (thumbnailFile) {
-          thumbnailUrl = await uploadFileToSupabaseStorage(thumbnailFile, {
-            bucket: process.env.NEXT_PUBLIC_SUPABASE_BUCKET_VIDEO_THUMBNAILS || "video-thumbnails",
+          thumbnailUrl = await uploadFile(thumbnailFile, {
             folder: "video-thumbnails",
           });
         }

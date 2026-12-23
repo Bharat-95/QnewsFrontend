@@ -1,27 +1,14 @@
 import { NextResponse } from "next/server";
-import { ROLES, authErrorResponse, requireAuth } from "@/lib/server/auth";
+import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
 import { PUBLIC_CACHE_HEADERS } from "@/lib/server/cache";
-import { supabaseRest } from "@/lib/server/supabase";
-import { savePaperFile, savePaperThumbnail } from "@/lib/server/paper";
+import { createPaper, getPapers, savePaperFile, savePaperThumbnail } from "@/lib/server/paper";
 
 export async function GET() {
   try {
-    const rows = await supabaseRest("papers", {
-      query: {
-        select: "*",
-        order: "publishedAt.desc",
-      },
-    });
-
-    return NextResponse.json(
-      { success: true, data: rows || [] },
-      { headers: PUBLIC_CACHE_HEADERS }
-    );
+    const data = await getPapers();
+    return NextResponse.json({ success: true, data }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error.message || "Failed to fetch papers", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Failed to fetch papers");
   }
 }
 
@@ -44,30 +31,22 @@ export async function POST(req) {
       );
     }
 
-    const fileUrl = fileUrlInput || (await savePaperFile(file));
-    const thumbnailUrl = thumbnailUrlInput || (await savePaperThumbnail(thumbnail));
-    const publishedAt = new Date(Number(year), Number(month) - 1, Number(date)).toISOString();
+    const published = new Date(Number(year), Number(month) - 1, Number(date));
+    if (Number.isNaN(published.getTime())) {
+      return NextResponse.json({ success: false, message: "Invalid date" }, { status: 400 });
+    }
 
-    const rows = await supabaseRest("papers", {
-      method: "POST",
-      headers: { Prefer: "return=representation" },
-      body: [{
-        date,
-        month,
-        year,
-        fileUrl,
-        thumbnailUrl,
-        publishedAt,
-      }],
+    const data = await createPaper({
+      date,
+      month,
+      year,
+      fileUrl: fileUrlInput || (await savePaperFile(file)),
+      thumbnailUrl: thumbnailUrlInput || (await savePaperThumbnail(thumbnail)),
+      publishedAt: published.toISOString(),
     });
 
-    return NextResponse.json({ success: true, data: rows?.[0] || null });
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    const authRes = authErrorResponse(error);
-    if (authRes) return authRes;
-    return NextResponse.json(
-      { success: false, message: error.message || "Failed to upload paper", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Failed to upload paper");
   }
 }

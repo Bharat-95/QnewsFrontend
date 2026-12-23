@@ -1,20 +1,11 @@
 import { NextResponse } from "next/server";
-import { supabaseRest } from "@/lib/server/supabase";
+import { errorResponse } from "@/lib/server/auth";
+import { getAllNews } from "@/lib/server/news";
 
 export async function GET() {
   try {
-    const data = await supabaseRest("news", {
-      query: {
-        select: "*",
-        order: "createdAt.desc",
-      },
-    });
-
-    return NextResponse.json({ data: data || [] });
+    return NextResponse.json({ data: await getAllNews() });
   } catch (error) {
-    return NextResponse.json(
-      { message: error.message || "Failed to fetch news", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Failed to fetch news");
   }
 }

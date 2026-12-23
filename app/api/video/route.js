@@ -1,25 +1,14 @@
-import { NextResponse } from "next/server";
-import { ROLES, authErrorResponse, requireAuth } from "@/lib/server/auth";
+import { NextResponse, after } from "next/server";
+import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
 import { NO_STORE_HEADERS, PUBLIC_CACHE_HEADERS } from "@/lib/server/cache";
-import { extractVideoIdFromUrl, saveVideoThumbnail, syncYoutubeVideos } from "@/lib/server/video";
-import { supabaseRest } from "@/lib/server/supabase";
-
-let lastSyncAt = 0;
-const SYNC_INTERVAL_MS = 10 * 60 * 1000;
-
-async function maybeSyncYoutube(force = false) {
-  const now = Date.now();
-  if (force || now - lastSyncAt > SYNC_INTERVAL_MS) {
-    // Claim the slot before awaiting so concurrent requests don't all sync at once.
-    lastSyncAt = now;
-    try {
-      await syncYoutubeVideos();
-    } catch (error) {
-      // A failed sync must never stop the video list from loading.
-      console.error("YouTube sync failed:", error?.message || error);
-    }
-  }
-}
+import { runCleanupIfDue } from "@/lib/server/retention";
+import {
+  extractVideoIdFromUrl,
+  getVideos,
+  maybeSyncYoutube,
+  saveVideoThumbnail,
+  upsertManualVideo,
+} from "@/lib/server/video";
 
 export async function GET(req) {
   try {
@@ -27,31 +16,18 @@ export async function GET(req) {
     const forceSync = searchParams.get("sync") === "1";
     const fresh = forceSync || searchParams.get("fresh") === "1";
 
-    await maybeSyncYoutube(forceSync);
+    // At most every 10 minutes, new uploads on the YouTube channels are added
+    // before the list is read, exactly as before. A failed sync never blocks the list.
+    await maybeSyncYoutube({ force: forceSync });
+    after(runCleanupIfDue);
 
-    const data = await supabaseRest("videos", {
-      query: {
-        select: "*",
-        status: "neq.Unapproved",
-        order: "published.desc",
-      },
-    });
-
+    const data = await getVideos({ fresh });
     return NextResponse.json(
-      {
-        success: true,
-        message: "Videos fetched successfully",
-        data: data || [],
-      },
-      {
-        headers: fresh ? NO_STORE_HEADERS : PUBLIC_CACHE_HEADERS,
-      }
+      { success: true, message: "Videos fetched successfully", data },
+      { headers: fresh ? NO_STORE_HEADERS : PUBLIC_CACHE_HEADERS }
     );
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error.message || "Error fetching videos", error: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Error fetching videos");
   }
 }
 
@@ -75,34 +51,18 @@ export async function POST(req) {
     }
 
     const thumbnail = await saveVideoThumbnail(thumbnailInput);
-
-    const rows = await supabaseRest("videos", {
-      method: "POST",
-      query: { on_conflict: "videoId" },
-      headers: {
-        Prefer: "resolution=merge-duplicates,return=representation",
-      },
-      body: [{
-        videoId,
-        titleEn,
-        titleTe,
-        title: titleEn,
-        category: category || "Recorded",
-        URL,
-        thumbnail: thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-        published: new Date().toISOString(),
-        status: "Pending",
-        source: "manual",
-      }],
+    const data = await upsertManualVideo({
+      videoId,
+      titleEn,
+      titleTe,
+      title: titleEn,
+      category: category || "Recorded",
+      URL,
+      thumbnail: thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
     });
 
-    return NextResponse.json({ success: true, data: rows?.[0] || null });
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    const authRes = authErrorResponse(error);
-    if (authRes) return authRes;
-    return NextResponse.json(
-      { success: false, message: error.message || "Error adding video", error: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Error adding video");
   }
 }

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/languagecontext";
-import { uploadFileToSupabaseStorage } from "@/lib/client/storageUpload";
+import { uploadFile } from "@/lib/client/storageUpload";
 
 const Page = () => {
   const router = useRouter();
@@ -33,8 +33,7 @@ const Page = () => {
     e.preventDefault();
 
     try {
-      const thumbnailUrl = await uploadFileToSupabaseStorage(thumbnail, {
-        bucket: process.env.NEXT_PUBLIC_SUPABASE_BUCKET_VIDEO_THUMBNAILS || "video-thumbnails",
+      const thumbnailUrl = await uploadFile(thumbnail, {
         folder: "video-thumbnails",
       });
 

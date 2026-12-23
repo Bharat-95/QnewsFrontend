@@ -1,19 +1,24 @@
 import { NextResponse } from "next/server";
-import { supabaseAuth, supabaseRest } from "@/lib/server/supabase";
-import { ROLES, getSession } from "@/lib/server/auth";
+import { ROLES, errorResponse, getSession } from "@/lib/server/auth";
+import { NO_STORE_HEADERS } from "@/lib/server/cache";
+import { hashPassword, validatePassword } from "@/lib/server/passwords";
+import { LIMITS, clientIp, hitRateLimit } from "@/lib/server/rateLimit";
+import { createSession } from "@/lib/server/tokens";
+import { VALID_ROLES, createUser, normalizeEmail, sessionUser } from "@/lib/server/users";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req) {
   try {
-    const body = await req.json();
-    const email = body.email?.trim().toLowerCase();
+    const body = await req.json().catch(() => ({}));
+    const email = normalizeEmail(body.email);
     const { password, firstName = "", lastName = "", phoneNumber = "", role = "User" } = body;
-    const allowedRoles = new Set(["User", "Employee", "Admin", "SuperAdmin"]);
 
     // Public sign-ups are always "User". A higher role is only honoured when a
     // signed-in Admin/SuperAdmin creates the account (register-users page), and
     // only a SuperAdmin can create another SuperAdmin.
     let normalizedRole = "User";
-    if (role !== "User" && allowedRoles.has(role)) {
+    if (role !== "User" && VALID_ROLES.has(role)) {
       const caller = await getSession(req);
       const callerIsAdmin = caller && caller.profile.status !== "Blocked" && ROLES.ADMIN.includes(caller.role);
       if (!callerIsAdmin) {
@@ -28,57 +33,32 @@ export async function POST(req) {
     if (!email || !password) {
       return NextResponse.json({ message: "Email and password are required" }, { status: 400 });
     }
-
-    const authUser = await supabaseAuth("signup", {
-      method: "POST",
-      body: {
-        email,
-        password,
-        data: { firstName, lastName, role: normalizedRole },
-      },
-    });
-
-    if (!authUser?.user?.id) {
-      return NextResponse.json(
-        { message: "Signup failed: Supabase user was not created", details: authUser || null },
-        { status: 500 }
-      );
+    if (!EMAIL_PATTERN.test(email)) {
+      return NextResponse.json({ message: "Please enter a valid email address" }, { status: 400 });
+    }
+    const passwordProblem = validatePassword(password);
+    if (passwordProblem) {
+      return NextResponse.json({ message: passwordProblem }, { status: 400 });
     }
 
-    await supabaseRest("users", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-      body: {
-        authUserId: authUser.user.id,
-        qnews: email,
-        firstName,
-        lastName,
-        phoneNumber,
-        role: normalizedRole,
-        status: "Active",
-      },
+    // Admins creating staff accounts are not limited.
+    if (normalizedRole === "User") {
+      await hitRateLimit(`signup-ip:${clientIp(req)}`, LIMITS.signupIp);
+    }
+
+    const user = await createUser({
+      email,
+      passwordHash: await hashPassword(password),
+      firstName,
+      lastName,
+      phoneNumber,
+      role: normalizedRole,
     });
 
-    const session = await supabaseAuth("token?grant_type=password", {
-      method: "POST",
-      body: { email, password },
-    });
+    const { token, refreshToken } = await createSession(user);
 
-    return NextResponse.json({
-      token: session.access_token,
-      refreshToken: session.refresh_token,
-      user: {
-        email,
-        role: normalizedRole,
-        firstName,
-        lastName,
-      },
-    });
+    return NextResponse.json({ token, refreshToken, user: sessionUser(user) }, { headers: NO_STORE_HEADERS });
   } catch (error) {
-    console.error("Signup API error:", error);
-    return NextResponse.json(
-      { message: error.message || "Signup failed", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Signup failed");
   }
 }

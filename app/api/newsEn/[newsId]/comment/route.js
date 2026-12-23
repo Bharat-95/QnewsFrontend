@@ -1,28 +1,22 @@
 import { NextResponse } from "next/server";
-import { fetchSingleNews } from "@/lib/server/supabase";
-import { buildComment, updateNewsById } from "@/lib/server/news";
+import { errorResponse } from "@/lib/server/auth";
+import { addComment, buildComment } from "@/lib/server/news";
 
 export async function PUT(req, { params }) {
   try {
     const { newsId } = await params;
-    const { userEmail, firstName, lastName, comment } = await req.json();
+    const { userEmail, firstName, lastName, comment } = await req.json().catch(() => ({}));
 
-    if (!userEmail || !comment?.trim()) {
+    if (!userEmail || !String(comment || "").trim()) {
       return NextResponse.json({ message: "userEmail and comment are required" }, { status: 400 });
     }
 
-    const news = await fetchSingleNews(newsId);
-    if (!news) return NextResponse.json({ message: "News not found" }, { status: 404 });
+    const newComment = buildComment({ userEmail, firstName, lastName, comment: String(comment).trim() });
+    const data = await addComment(newsId, newComment);
+    if (!data) return NextResponse.json({ message: "News not found" }, { status: 404 });
 
-    const comments = Array.isArray(news.comments) ? news.comments : [];
-    const newComment = buildComment({ userEmail, firstName, lastName, comment: comment.trim() });
-
-    const updated = await updateNewsById(newsId, {
-      comments: [...comments, newComment],
-    });
-
-    return NextResponse.json({ success: true, data: updated, comment: newComment });
+    return NextResponse.json({ success: true, data, comment: newComment });
   } catch (error) {
-    return NextResponse.json({ message: error.message || "Comment failed", details: error.data || null }, { status: error.status || 500 });
+    return errorResponse(error, "Comment failed");
   }
 }

@@ -1,27 +1,16 @@
 import { NextResponse } from "next/server";
-import { supabaseRest } from "@/lib/server/supabase";
+import { errorResponse } from "@/lib/server/auth";
+import { getPaperById } from "@/lib/server/paper";
 
 export async function GET(_req, { params }) {
   try {
     const { paperId } = await params;
-    const rows = await supabaseRest("papers", {
-      query: {
-        select: "*",
-        paperId: `eq.${paperId}`,
-        limit: "1",
-      },
-    });
-
-    const paper = rows?.[0] || null;
-    if (!paper) {
+    const data = await getPaperById(paperId);
+    if (!data) {
       return NextResponse.json({ success: false, message: "Paper not found" }, { status: 404 });
     }
-
-    return NextResponse.json({ success: true, data: paper });
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error.message || "Failed to fetch paper", details: error.data || null },
-      { status: error.status || 500 }
-    );
+    return errorResponse(error, "Failed to fetch paper");
   }
 }

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/languagecontext";
-import { uploadFileToSupabaseStorage } from "@/lib/client/storageUpload";
+import { uploadFile } from "@/lib/client/storageUpload";
 
 const Page = () => {
   const router = useRouter();
@@ -41,12 +41,10 @@ const Page = () => {
 
     try {
       const [fileUrl, thumbnailUrl] = await Promise.all([
-        uploadFileToSupabaseStorage(file, {
-          bucket: process.env.NEXT_PUBLIC_SUPABASE_BUCKET_PAPERS || "papers",
+        uploadFile(file, {
           folder: "papers",
         }),
-        uploadFileToSupabaseStorage(thumbnail, {
-          bucket: process.env.NEXT_PUBLIC_SUPABASE_BUCKET_PAPER_THUMBNAILS || "paper-thumbnails",
+        uploadFile(thumbnail, {
           folder: "paper-thumbnails",
         }),
       ]);
