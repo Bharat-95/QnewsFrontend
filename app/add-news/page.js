@@ -6,6 +6,7 @@ import { Editor, EditorState, RichUtils } from "draft-js";
 import "draft-js/dist/Draft.css";
 import { stateToHTML } from "draft-js-export-html";
 import { uploadFile } from "@/lib/client/storageUpload";
+import StaffAvatar from "@/components/StaffAvatar";
 
 const Page = () => {
   const router = useRouter();
@@ -18,7 +19,8 @@ const Page = () => {
   const [newsTe, setNewsTe] = useState(EditorState.createEmpty()); // Initialize editor state
   const [category, setCategory] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState("");
-  const [employeeId, setEmployeeId] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [staffList, setStaffList] = useState([]);
   const [image, setImage] = useState(null);
   const [loading, setIsLoading] = useState(false);
 
@@ -96,6 +98,17 @@ const Page = () => {
     }
   }, [router]);
 
+  // Active reporters for the byline picker.
+  useEffect(() => {
+    if (!isAuthorized) return;
+    fetch("/api/staff?active=1")
+      .then((res) => (res.ok ? res.json() : { data: [] }))
+      .then((json) => setStaffList(json.data || []))
+      .catch(() => setStaffList([]));
+  }, [isAuthorized]);
+
+  const selectedStaff = staffList.find((m) => m.staffId === staffId);
+
   if (!isAuthorized) {
     return null;
   }
@@ -125,7 +138,7 @@ const Page = () => {
         "category",
         category === translations.districts ? selectedDistrict : category
       );
-      formData.append("employeeId", employeeId);
+      formData.append("staffId", staffId);
       formData.append("image", uploadedImageUrl);
 
       const response = await fetch(
@@ -145,7 +158,7 @@ const Page = () => {
         setNewsTe(EditorState.createEmpty());
         setCategory("");
         setSelectedDistrict("");
-        setEmployeeId("");
+        setStaffId("");
         setImage("");
       } else {
         alert("Failed to add news.");
@@ -318,16 +331,34 @@ const Page = () => {
 
           <div>
             <label className="block text-[18px] mb-2">
-              {translations.employeeid} :
+              {translations.selectstaff || "Reporter"} :
             </label>
-            <input
-              type="text"
-              value={employeeId}
-              placeholder={translations.employeeid}
-              className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
-              onChange={(e) => setEmployeeId(e.target.value)}
-              required
-            />
+            {staffList.length === 0 ? (
+              <div className="text-sm text-gray-700">
+                {translations.nostaffadd || "No staff added yet. An admin can add reporters on the Manage Staff page."}
+              </div>
+            ) : (
+              <select
+                value={staffId}
+                className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
+                onChange={(e) => setStaffId(e.target.value)}
+                required
+              >
+                <option value="">{translations.selectstaff || "Select reporter"}</option>
+                {staffList.map((m) => (
+                  <option key={m.staffId} value={m.staffId}>
+                    {[m.nameEn, m.designation, m.area || (m.district && translations[m.district])].filter(Boolean).join(" · ")}
+                  </option>
+                ))}
+              </select>
+            )}
+            {selectedStaff && (
+              <div className="flex items-center gap-3 mt-2 text-sm text-gray-700">
+                <StaffAvatar photo={selectedStaff.photo} name={selectedStaff.nameEn} size={36} />
+                <span className="font-semibold">{selectedStaff.nameEn}</span>
+                <span>{[selectedStaff.area, selectedStaff.district && translations[selectedStaff.district]].filter(Boolean).join(", ")}</span>
+              </div>
+            )}
           </div>
 
           <div>

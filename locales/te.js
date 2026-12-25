@@ -211,7 +211,27 @@ const te = {
      participate:"పాల్గొనడానికి ఇక్కడ క్లిక్ చేయండి",
      addGreeting: "గ్రీటింగ్స్ చేర్చు",
      allnews: "అన్ని వార్తలు",
-    };
+    managestaff: 'సిబ్బందిని నిర్వహించండి',
+    addstaff: 'సిబ్బందిని జోడించండి',
+    editstaff: 'సిబ్బంది వివరాలు మార్చండి',
+    nostaff: 'ఇంకా సిబ్బంది లేరు. మొదటి విలేకరిని జోడించండి.',
+    staffNameEn: 'పేరు (ఇంగ్లీష్)',
+    staffNameTe: 'పేరు (తెలుగు)',
+    designation: 'హోదా',
+    staffArea: 'ప్రాంతం',
+    staffPhone: 'ఫోన్ నంబర్',
+    staffPhoto: 'ఫోటో',
+    removePhoto: 'ఫోటో తొలగించండి',
+    staffActive: 'సక్రియం',
+    staffInactive: 'నిష్క్రియం (వార్త జోడించేటప్పుడు కనిపించదు)',
+    staffActiveLabel: 'సక్రియం (వార్త జోడించేటప్పుడు ఎంచుకోవచ్చు)',
+    activate: 'సక్రియం చేయండి',
+    deactivate: 'నిష్క్రియం చేయండి',
+    staffDeleteConfirm: 'తొలగించాలా',
+    selectstaff: 'విలేకరిని ఎంచుకోండి',
+    nostaffadd: "ఇంకా సిబ్బంది లేరు. అడ్మిన్ 'సిబ్బందిని నిర్వహించండి' పేజీలో విలేకరులను జోడించవచ్చు.",
+    saving: 'సేవ్ అవుతోంది...',
+  };
   
   export default te;
   

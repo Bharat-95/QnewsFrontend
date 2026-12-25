@@ -82,3 +82,14 @@ installed on phones still call. Both domains' DNS is on Cloudflare; both are reg
 
 `npm run dev` with a `.env` holding the variables above. A `localhost` `DATABASE_URL`
 (e.g. Postgres in Docker) uses the standard `pg` driver instead of Neon's.
+
+## Push notifications
+
+Approving a news item sends one OneSignal push to the app ("Latest News" plus the
+headline and photo). Each article is announced at most once (`news."notifiedAt"`,
+migration 002), and a failed push never blocks the approval.
+
+1. OneSignal dashboard -> Settings -> Keys & IDs: create a REST API key.
+2. Add `ONESIGNAL_API_KEY` in Vercel (and `.env` for local runs), then redeploy.
+3. To test on one phone first, set `ONESIGNAL_TEST_SUBSCRIPTION_IDS` to that phone's
+   subscription ID (OneSignal -> Audience -> Subscriptions). Remove it to send to everyone.

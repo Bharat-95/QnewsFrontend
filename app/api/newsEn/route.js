@@ -3,6 +3,7 @@ import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
 import { NO_STORE_HEADERS, PUBLIC_CACHE_HEADERS } from "@/lib/server/cache";
 import { createNews, getAllNews, getNewsList, saveNewsImage } from "@/lib/server/news";
 import { runCleanupIfDue } from "@/lib/server/retention";
+import { getStaffById, reporterSnapshot } from "@/lib/server/staff";
 
 const LIST_PARAMS = ["category", "status", "sort", "limit"];
 
@@ -48,7 +49,21 @@ export async function POST(req) {
     };
     const imageInput = formData.get("image");
 
-    if (Object.values(fields).some((value) => !value)) {
+    // The add-news page sends the chosen reporter; their name also goes into
+    // employeeId, which older app versions show as the byline.
+    const staffId = field("staffId");
+    if (staffId) {
+      const staff = await getStaffById(staffId);
+      if (!staff || !staff.active) {
+        return NextResponse.json({ message: "Selected staff member was not found" }, { status: 400 });
+      }
+      fields.employeeId = staff.nameEn;
+      fields.staffId = staff.staffId;
+      fields.reporter = reporterSnapshot(staff);
+    }
+
+    const required = ["headlineEn", "headlineTe", "newsEn", "newsTe", "category", "employeeId"];
+    if (required.some((name) => !fields[name])) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
     }
 

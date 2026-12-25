@@ -8,6 +8,7 @@ import { FaHeart } from "react-icons/fa";
 import { LuMessageCircle } from "react-icons/lu";
 import { FaStar } from "react-icons/fa";
 import Link from "next/link";
+import StaffAvatar from "@/components/StaffAvatar";
 import { useSearchParams } from "next/navigation";
 import { FaShare } from "react-icons/fa";
 import { CgFacebook } from "react-icons/cg";
@@ -632,10 +633,31 @@ const NewsPost = ({ postData }) => {
 
               <div className="lg:flex md:flex lg:space-y-0 md:space-y-0 space-y-4 justify-between font-light text-gray-700">
                 <div className="lg:flex md:flex flex items-center lg:px-0 md:px-0 px-2  lg:gap-10 md:gap-5 gap-2 lg:text-sm md:text-sm text-[10px]">
-                  <div>
-                    <span className="font-semibold">{newsData.employeeId}</span>{" "}
-                    {"|"} On {formatDate(newsData.createdAt)} {"|"}{" "}
-                    {formatTime(newsData.createdAt)}{" "}
+                  <div className="flex items-center gap-2">
+                    {newsData.reporter && (
+                      <StaffAvatar
+                        photo={newsData.reporter.photo}
+                        name={newsData.reporter.nameEn}
+                        size={36}
+                      />
+                    )}
+                    <div>
+                      <span className="font-semibold">
+                        {(language === "te" && newsData.reporter?.nameTe) ||
+                          newsData.reporter?.nameEn ||
+                          newsData.employeeId}
+                      </span>
+                      {(newsData.reporter?.area || newsData.reporter?.district) && (
+                        <span>
+                          {", "}
+                          {newsData.reporter.area ||
+                            translations[newsData.reporter.district] ||
+                            newsData.reporter.district}
+                        </span>
+                      )}{" "}
+                      {"|"} On {formatDate(newsData.createdAt)} {"|"}{" "}
+                      {formatTime(newsData.createdAt)}{" "}
+                    </div>
                   </div>
                 </div>
 

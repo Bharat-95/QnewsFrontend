@@ -391,6 +391,14 @@ const Header = () => {
                             </li>
                             <li className="hover:text-black/70 hover:transform hover:translate-x-[1px] hover:translate-y-[1px] duration-200">
                               <Link
+                                href="/manage-staff"
+                                onClick={handleLinkClick}
+                              >
+                                {translations.managestaff}
+                              </Link>
+                            </li>
+                            <li className="hover:text-black/70 hover:transform hover:translate-x-[1px] hover:translate-y-[1px] duration-200">
+                              <Link
                                 href="/manage-users"
                                 onClick={handleLinkClick}
                               >

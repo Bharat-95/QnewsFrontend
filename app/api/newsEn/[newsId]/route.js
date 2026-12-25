@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
 import { PUBLIC_CACHE_HEADERS } from "@/lib/server/cache";
 import { deleteNewsByIds, getNewsById, updateNewsById } from "@/lib/server/news";
+import { notifyNewsApproved } from "@/lib/server/notifications";
 
 export async function GET(_req, { params }) {
   try {
@@ -25,6 +26,10 @@ export async function PUT(req, { params }) {
     const data = await updateNewsById(newsId, payload);
     if (!data) {
       return NextResponse.json({ success: false, message: "News not found" }, { status: 404 });
+    }
+    // Announce newly approved news to app users, after the response is sent.
+    if (data.status === "Approved") {
+      after(() => notifyNewsApproved(newsId));
     }
     return NextResponse.json({ success: true, data });
   } catch (error) {
