@@ -10,7 +10,7 @@ const Survey = () => {
   // WhatsApp share function
   const handleWhatsAppShare = () => {
     const message = encodeURIComponent(
-      "Check out this survey! Visit www.qgroupmedia.com"
+      "Check out this survey! Visit www.qnews.in"
     );
     const whatsappUrl = `https://wa.me/?text=${message}`;
     window.open(whatsappUrl, "_blank");
@@ -21,7 +21,7 @@ const Survey = () => {
     const shareData = {
       title: 'Survey',
       text: 'Check out this survey!',
-      url: 'https://www.qgroupmedia.com',
+      url: 'https://www.qnews.in',
     };
 
     if (navigator.share) {

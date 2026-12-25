@@ -7,8 +7,22 @@ const r2Host = (() => {
   }
 })();
 
+// The site moved from qgroupmedia.com to qnews.in. Pages on the old domain
+// redirect permanently to the same path on www.qnews.in (query string kept).
+// /api is deliberately NOT redirected: app versions already installed call
+// https://www.qgroupmedia.com/api, and Android's HTTP client does not follow
+// redirects for POST/PUT, so sign-in, likes and comments would break.
+const NEW_SITE = 'https://www.qnews.in';
+const OLD_DOMAIN = [{ type: 'host', value: '(www\\.)?qgroupmedia\\.com' }];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      { source: '/', has: OLD_DOMAIN, destination: `${NEW_SITE}/`, permanent: true },
+      { source: '/:path((?!api(?:/|$)).+)', has: OLD_DOMAIN, destination: `${NEW_SITE}/:path`, permanent: true },
+    ];
+  },
   experimental: {
     proxyClientMaxBodySize: 100 * 1024 * 1024, // 100MB uploads
   },

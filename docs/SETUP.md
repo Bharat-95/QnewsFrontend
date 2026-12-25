@@ -21,7 +21,7 @@ To add a schema change later, add `db/migrations/002_<name>.sql` and run `npm ru
 ## 2. Files (Cloudflare R2)
 
 1. Cloudflare dashboard → R2 → **Create bucket** named `qnews-media` (or anything; put it in `R2_BUCKET`).
-2. **Public access**: bucket → Settings → Custom Domains → connect a subdomain such as `media.qgroupmedia.com`
+2. **Public access**: bucket → Settings → Custom Domains → connect a subdomain (this project uses `media.qgroupmedia.com`)
    (needs the domain on Cloudflare DNS). Until then you can enable the `r2.dev` URL, but Cloudflare
    rate-limits it and does not recommend it for production.
    Put the public URL (no trailing slash) in `R2_PUBLIC_BASE_URL`.
@@ -30,7 +30,7 @@ To add a schema change later, add `db/migrations/002_<name>.sql` and run `npm ru
    ```json
    [
      {
-       "AllowedOrigins": ["https://www.qgroupmedia.com", "https://qgroupmedia.com", "http://localhost:3000"],
+       "AllowedOrigins": ["https://www.qnews.in", "https://qnews.in", "https://www.qgroupmedia.com", "https://qgroupmedia.com", "http://localhost:3000"],
        "AllowedMethods": ["PUT"],
        "AllowedHeaders": ["Content-Type"],
        "MaxAgeSeconds": 3600
@@ -55,6 +55,13 @@ Generate each with `openssl rand -base64 48` and add to `.env` and Vercel:
 - `JWT_SECRET`: signs login tokens. Changing it signs everyone out.
 - `CRON_SECRET`: Vercel sends it to `/api/cron/cleanup`; nobody else can trigger the job.
 - `PASSWORD_RESET_SECRET` (optional): falls back to `JWT_SECRET`.
+
+## Domains
+
+The site lives at **www.qnews.in**. The old domain **qgroupmedia.com** stays attached to the same
+Vercel project and must not use Vercel's domain-level "Redirect to" option: `next.config.mjs`
+redirects its pages to www.qnews.in but keeps serving `/api`, which app versions already
+installed on phones still call. Both domains' DNS is on Cloudflare; both are registered at GoDaddy.
 
 ## How the pieces behave
 
