@@ -1,15 +1,16 @@
 export default function Loading() {
   return (
-    <div className="px-4 md:px-8 lg:px-12 py-8 animate-pulse">
-      <div className="h-10 w-56 bg-orange-200 rounded mb-8" />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-md border border-orange-100 p-4 space-y-4 shadow-sm">
-            <div className="h-40 bg-orange-100 rounded" />
-            <div className="h-4 bg-orange-100 rounded w-11/12" />
-            <div className="h-4 bg-orange-100 rounded w-8/12" />
-            <div className="h-3 bg-orange-100 rounded w-5/12" />
+    <div className="container-q py-8" aria-busy="true">
+      <div className="skeleton mb-8 h-10 w-56" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="card overflow-hidden">
+            <div className="skeleton aspect-[16/10] rounded-none" />
+            <div className="space-y-2 p-4">
+              <div className="skeleton h-4 w-11/12" />
+              <div className="skeleton h-4 w-8/12" />
+              <div className="skeleton h-3 w-5/12" />
+            </div>
           </div>
         ))}
       </div>

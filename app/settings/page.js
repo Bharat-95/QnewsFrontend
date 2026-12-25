@@ -95,7 +95,7 @@ const UserProfilePage = () => {
               name="firstName"
               value={formData.firstName}
               onChange={handleInputChange}
-              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <div className="flex flex-col">
@@ -105,7 +105,7 @@ const UserProfilePage = () => {
               name="lastName"
               value={formData.lastName}
               onChange={handleInputChange}
-              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <div className="flex flex-col">
@@ -117,7 +117,7 @@ const UserProfilePage = () => {
               name="phoneNumber"
               value={formData.phoneNumber}
               onChange={handleInputChange}
-              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <div className="flex flex-col">
@@ -134,7 +134,7 @@ const UserProfilePage = () => {
           </div>
           <button
             type="submit"
-            className="w-full py-3 bg-orange-500 text-white rounded font-medium hover:bg-orange-600 transition"
+            className="w-full py-3 bg-brand-600 text-white rounded font-medium hover:bg-brand-600 transition"
           >
             {translations.updateProfile}
           </button>

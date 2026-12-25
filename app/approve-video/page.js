@@ -128,7 +128,7 @@ const VideoApproval = () => {
               .map((video) => (
                 <div
                   key={video.videoId}
-                  className="border border-orange-300 p-4 rounded-lg w-[30%] h-96 text-center cursor-pointer hover:bg-orange-200"
+                  className="border border-ink-line p-4 rounded-2xl w-[30%] h-96 text-center cursor-pointer hover:bg-white"
                 >
                   <Image
                     src={video.thumbnail}
@@ -139,19 +139,19 @@ const VideoApproval = () => {
                   />
                   <div className="flex justify-center gap-4 mb-4">
                     <button
-                      className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                      className="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600"
                       onClick={() => window.open(video.URL, "_blank")}
                     >
                       View Video
                     </button>
                     <button
-                      className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+                      className="px-4 py-2 bg-gray-500 text-white rounded-2xl hover:bg-gray-600"
                       onClick={() => openModal(video)} // Open modal with video details
                     >
                       Edit
                     </button>
                     <button
-                      className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                      className="px-4 py-2 bg-green-500 text-white rounded-2xl hover:bg-green-600"
                       onClick={() => openModal(video)} // Open modal for approval
                     >
                       Approve
@@ -181,7 +181,7 @@ const VideoApproval = () => {
                     })
                   }
                   required
-                  className="w-full p-2 border border-orange-300 rounded-md"
+                  className="w-full p-2 border border-ink-line rounded-xl"
                 />
               </div>
               <div>
@@ -198,7 +198,7 @@ const VideoApproval = () => {
                     })
                   }
                   required
-                  className="w-full p-2 border border-orange-300 rounded-md"
+                  className="w-full p-2 border border-ink-line rounded-xl"
                 />
               </div>
               <div>
@@ -207,7 +207,7 @@ const VideoApproval = () => {
                   type="file"
                   accept="image/*"
                   onChange={handleThumbnailChange}
-                  className="w-full p-2 "
+                  className="w-full p-2"
                 />
                 {thumbnailPreview && (
                   <div className="mt-2">
@@ -216,7 +216,7 @@ const VideoApproval = () => {
                       alt="Thumbnail Preview"
                       width={500}
                       height={500}
-                      className="w-24 h-24 object-fit rounded-md"
+                      className="w-24 h-24 object-fit rounded-xl"
                     />
                   </div>
                 )}
@@ -225,28 +225,28 @@ const VideoApproval = () => {
               <div className="mt-6 space-x-4">
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                  className="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600"
                 >
                   Save Changes
                 </button>
                 <button
                   type="button"
                   onClick={() => updateStatus("Approved")} // Approve inside modal
-                  className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                  className="px-4 py-2 bg-green-500 text-white rounded-2xl hover:bg-green-600"
                 >
                   Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => updateStatus("Unapproved")}
-                  className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
+                  className="px-4 py-2 bg-red-500 text-white rounded-2xl hover:bg-red-600"
                 >
                   Unapprove
                 </button>
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400"
+                  className="px-4 py-2 bg-gray-300 text-gray-800 rounded-2xl hover:bg-gray-400"
                 >
                   Cancel
                 </button>

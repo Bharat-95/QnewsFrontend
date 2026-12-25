@@ -15,10 +15,9 @@ const PapersPage = () => {
         const response = await fetch("/api/paper"); // Replace with your actual API endpoint
         const data = await response.json();
 
-        console.log(data)
         
         // Assuming papers have date, month, and year fields that are strings
-        const sortedPapers = data.data
+        const sortedPapers = (data.data || [])
   .filter(p => p.date && p.month && p.year)
   .sort((a, b) => {
     const dateA = new Date(+a.year, +a.month - 1, +a.date); // Month is 0-indexed
@@ -42,39 +41,67 @@ const PapersPage = () => {
     router.push(`/papers/${paperId}`);
   };
 
-  // Loading spinner
-  if (loading) {
-    return <div className="text-center text-xl">Loading papers...</div>;
-  }
+  const monthName = (m) => {
+    const n = Number(m);
+    return n >= 1 && n <= 12
+      ? new Date(2000, n - 1, 1).toLocaleString("en-IN", { month: "short" })
+      : m;
+  };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-6 text-center">All Papers</h1>
-
-      {/* Display the list of papers */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {papers.map((paper) => (
-          <div
-            key={paper.paperId}
-            className="border rounded-lg shadow-md p-4 bg-orange-100"
-            onClick={() => handlePaperClick(paper.paperId)} // Navigate on paper click
-          >
-            {/* Show the thumbnail image */}
-            <Image
-              src={paper.thumbnailUrl}
-              alt={`Thumbnail for ${paper.date} ${paper.month} ${paper.year}`}
-              width={500}
-              height={500}
-              className="w-full h-48 object-cover rounded-md cursor-pointer"
-              unoptimized={true}
-            />
-
-            <h3 className="text-xl font-semibold mb-2 mt-4 cursor-pointer">
-              {paper.date} {paper.month} {paper.year}
-            </h3>
-          </div>
-        ))}
+    <div className="container-q py-8 sm:py-10">
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Q News</p>
+        <h1 className="font-display text-3xl font-bold text-ink">E-Paper</h1>
+        <p className="mt-1 text-sm text-ink-muted">Read the latest editions of Q News.</p>
       </div>
+
+      {loading ? (
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="card overflow-hidden">
+              <div className="skeleton aspect-[3/4]" />
+              <div className="p-4"><div className="skeleton h-4 w-2/3 rounded" /></div>
+            </div>
+          ))}
+        </div>
+      ) : papers.length === 0 ? (
+        <div className="card flex flex-col items-center gap-2 px-6 py-16 text-center">
+          <span className="text-4xl">📰</span>
+          <p className="text-lg font-semibold text-ink">No editions yet</p>
+          <p className="text-sm text-ink-muted">New e-paper editions will appear here.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+          {papers.map((paper) => (
+            <button
+              type="button"
+              key={paper.paperId}
+              className="card card-hover group overflow-hidden text-left"
+              onClick={() => handlePaperClick(paper.paperId)}
+            >
+              <div className="img-zoom relative aspect-[3/4] bg-ink/5">
+                {paper.thumbnailUrl ? (
+                  <Image
+                    src={paper.thumbnailUrl}
+                    alt={`E-paper ${paper.date} ${paper.month} ${paper.year}`}
+                    fill
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    className="object-cover"
+                    unoptimized={true}
+                  />
+                ) : null}
+              </div>
+              <div className="flex items-center justify-between p-4">
+                <h3 className="font-semibold text-ink">
+                  {paper.date} {monthName(paper.month)} {paper.year}
+                </h3>
+                <span className="text-sm font-medium text-brand-600">Read →</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

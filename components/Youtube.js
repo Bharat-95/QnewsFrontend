@@ -1,193 +1,110 @@
 "use client";
-import Image from "next/image";
-import Link from "next/link";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { FaPlay, FaYoutube } from "react-icons/fa6";
+import { FiX } from "react-icons/fi";
 import { useLanguage } from "../context/languagecontext";
-import { Ramaraja } from "next/font/google";
+import { timeAgo } from "@/lib/site";
+import SectionHeader from "./news/SectionHeader";
 
-
-const ramaraja = Ramaraja({
-  subsets: ["latin", "telugu"],
-  weight: "400", 
-});
-
-const formatDate = (dateString) => {
-  const date = new Date(dateString);
-  const options = { year: 'numeric', month: 'short', day: 'numeric' };
-  return date.toLocaleDateString('en-GB', options);
-};
-
-const timeAgo = (dateString) => {
-  const postDate = new Date(dateString);
-  const now = new Date();
-  const diffInMs = now - postDate;
-  const diffInMinutes = Math.floor(diffInMs / (1000 * 60)); // Convert to minutes
-  if (diffInMinutes < 60) {
-    return `${diffInMinutes} m`;
-  } else {
-    const diffInHours = Math.floor(diffInMinutes / 60); // Convert to hours
-    return `${diffInHours} h${diffInHours > 1 ? 's' : ''}`;
-  }
-};
-
-const Latest = () => {
-  const { translations, language } = useLanguage();
-  const [data, setData] = useState([]);
-  const [visibleCount, setVisibleCount] = useState(20);
-  const loaderRef = useRef(null); 
-
-  const fetchData = async () => {
-    try {
-      const response = await fetch("/api/video", { timeout: 20000 });
-      const responseData = await response.json();
-      const filteredData = responseData.data;
-      
-      filteredData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      
-      setData(filteredData);
-    } catch (error) {
-      console.log("Unable to fetch the Latest News", error);
-    }
-  }; 
-
-  {/*const fetchData = async () => {
-    try {
-      const response = await fetch("/api/video", { timeout: 20000 });
-      const responseData = await response.json();
-      let filteredData = responseData.data;
-  
-      // Normalize the target title for comparison
-      const targetTitle = "LIVE : BC Intellectual Meeting | BC Community | పంచాయితీ ఎన్నికల అవగాహన".toLowerCase().trim();
-  
-      // Debugging log
-      console.log('Target Title:', targetTitle);
-  
-      // Sort by exact match first, then partial match, then by date
-      filteredData.sort((a, b) => {
-        // Normalize both titles (toLowerCase and trim)
-        const aTitleNormalized = a.title.trim().toLowerCase();
-        const bTitleNormalized = b.title.trim().toLowerCase();
-  
-        // Exact match priority
-        const isExactMatchA = aTitleNormalized === targetTitle;
-        const isExactMatchB = bTitleNormalized === targetTitle;
-        
-        if (isExactMatchA && !isExactMatchB) {
-          return -1; // Move this video to the top
-        } else if (!isExactMatchA && isExactMatchB) {
-          return 1; // Keep this video below the desired one
-        }
-  
-        // Partial match if no exact match
-        const isPartialMatchA = aTitleNormalized.includes(targetTitle);
-        const isPartialMatchB = bTitleNormalized.includes(targetTitle);
-        
-        if (isPartialMatchA && !isPartialMatchB) {
-          return -1; // Move this video to the top
-        } else if (!isPartialMatchA && isPartialMatchB) {
-          return 1; // Keep this video below the desired one
-        }
-  
-        // If neither are partial or exact matches, sort by date
-        const dateA = new Date(a.published);
-        const dateB = new Date(b.published);
-  
-        // Debugging the dates
-        console.log('Date A:', dateA, 'Date B:', dateB);
-  
-        return dateB - dateA; // Sort by publish date descending
-      });
-  
-      setData(filteredData);
-    } catch (error) {
-      console.log("Unable to fetch the Latest News", error);
-    }
-  }; */}
-  
-  
-  
-  
-
-  const loadMoreImages = useCallback(() => {
-    if (visibleCount < data.length &&  visibleCount < 20) {
-      setVisibleCount((prevCount) => Math.min(prevCount + 1, data.length)); 
-    }
-  }, [visibleCount, data.length]);
+// Latest Q News YouTube videos. Shows thumbnails only; the player loads when a
+// video is opened, which keeps the home page fast.
+export default function Youtube() {
+  const { translations: t, language } = useLanguage();
+  const [videos, setVideos] = useState(null);
+  const [playing, setPlaying] = useState(null);
 
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    fetch("/api/video")
+      .then((res) => res.json())
+      .then((json) => {
+        const list = Array.isArray(json?.data) ? json.data : [];
+        list.sort((a, b) => new Date(b.published || b.createdAt) - new Date(a.published || a.createdAt));
+        if (!cancelled) setVideos(list.slice(0, 20));
+      })
+      .catch(() => !cancelled && setVideos([]));
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
-    const loaderElement = loaderRef.current;
+    if (!playing) return;
+    const onKey = (e) => e.key === "Escape" && setPlaying(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [playing]);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          loadMoreImages();
-        }
-      },
-      {
-        rootMargin: "100px",
-        threshold: 0.5,
-      }
-    );
-
-    if (loaderElement) {
-      observer.observe(loaderElement);
-    }
-
-    return () => {
-      if (loaderElement) {
-        observer.unobserve(loaderElement);
-      }
-    };
-  }, [loadMoreImages]);
+  if (videos && videos.length === 0) return null;
 
   return (
-    <div>
-  <div className="flex items-center gap-2 mb-4">
-    <div className="lg:text-[24px] md:text-[20px] text-orange-600 text-[16px]">
-      Q News {translations.videos}
-    </div>
-    <div className="lg:w-[300px] md:w-[200px] w-[100px] h-[1px] bg-gray-400"></div>
-  </div>
+    <section className="animate-fade-up">
+      <SectionHeader
+        title={`Q News ${t.videos || "Videos"}`}
+        icon={<FaYoutube className="text-[#ff0000]" />}
+        href="https://www.youtube.com/@TeenmaarMallannaOfficial"
+        moreLabel={language === "te" ? "యూట్యూబ్" : "YouTube"}
+      />
+      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:px-0">
+        {(videos || Array.from({ length: 5 }, () => null)).map((video, i) =>
+          video ? (
+            <button
+              key={video.videoId}
+              type="button"
+              onClick={() => setPlaying(video)}
+              className="group card card-hover w-[72%] shrink-0 snap-start overflow-hidden text-left sm:w-[300px]"
+            >
+              <div className="relative aspect-video overflow-hidden bg-ink">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`}
+                  alt=""
+                  loading="lazy"
+                  className="img-zoom h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#ff0000] shadow-lift transition group-hover:scale-110">
+                  <FaPlay className="ml-0.5" />
+                </span>
+              </div>
+              <div className="p-3.5">
+                <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-700">{video.title}</h3>
+                <p className="mt-2 text-xs font-medium text-ink-muted">{timeAgo(video.published || video.createdAt, language)}</p>
+              </div>
+            </button>
+          ) : (
+            <div key={i} className="card w-[72%] shrink-0 overflow-hidden sm:w-[300px]">
+              <div className="skeleton aspect-video rounded-none" />
+              <div className="space-y-2 p-3.5">
+                <div className="skeleton h-4 w-11/12" />
+                <div className="skeleton h-3 w-16" />
+              </div>
+            </div>
+          )
+        )}
+      </div>
 
-  <div className="overflow-x-auto scrollbar-hide sm:w-screen lg:w-auto md:w-auto py-4">
-    <div className="flex gap-4">
-      {/* Display other videos */}
-      {data.slice(0, visibleCount)
-        .map((video) => (
-          <div key={video.videoId} className="flex-shrink-0 w-[50%] md:w-[40%] lg:w-[20%] md:border border-orange-600 lg:p-3 p-2 rounded-md shadow-lg space-y-2 hover:transform duration-500 hover:translate-x-2 hover:-translate-y-2">
-            <div className="w-full">
-              {/* YouTube Video Embed */}
+      {playing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setPlaying(null)}>
+          <div className="w-full max-w-4xl animate-fade-up" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-start justify-between gap-4 text-white">
+              <p className="line-clamp-2 font-semibold">{playing.title}</p>
+              <button onClick={() => setPlaying(null)} className="shrink-0 rounded-full bg-white/10 p-2 hover:bg-white/20" aria-label="Close video">
+                <FiX />
+              </button>
+            </div>
+            <div className="aspect-video overflow-hidden rounded-2xl bg-black shadow-lift">
               <iframe
-                width="100%"
-                height="150"
-                src={`https://www.youtube.com/embed/${video.videoId}`}
-                title={video.title}
-                frameBorder="0"
+                src={`https://www.youtube.com/embed/${playing.videoId}?autoplay=1&rel=0`}
+                title={playing.title}
                 allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                className="rounded-md"
-              ></iframe>
-            </div>
-            <div className={`line-clamp-2 text-ellipsis overflow-hidden hover:underline ${language === "te" ? `${ramaraja.className} text-[16px]` : `text-[13px] font-semibold`}`}>
-              {video.title}
-            </div>
-            <div className="text-[12px] flex justify-between font-light text-gray-500">
-              <p>{formatDate(video.published)}</p>
-              <p>{timeAgo(video.published)}</p>
+                className="h-full w-full"
+              />
             </div>
           </div>
-        ))}
-    </div>
-  </div>
-
-  <div ref={loaderRef} className="w-[300px] h-[50px]"></div>
-</div>
-
+        </div>
+      )}
+    </section>
   );
-};
-
-export default Latest;
+}

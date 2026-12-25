@@ -1,166 +1,80 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import axios from "axios";
-import { useLanguage } from "../context/languagecontext";
-import { Ramaraja } from "next/font/google";
+import { FiZap } from "react-icons/fi";
+import { useLanguage } from "@/context/languagecontext";
+import { headline, newsHref } from "@/lib/site";
+import NewsCard from "./news/NewsCard";
+import SectionHeader from "./news/SectionHeader";
+import { CardSkeleton, FeatureSkeleton } from "./news/Skeletons";
+import { useNews } from "./news/useNews";
 
-const ramaraja = Ramaraja({
-  subsets: ["latin", "telugu"],
-  weight: "400",
-});
-
-const Page = () => {
+// Top of the home page: a headline ticker, the lead story with the next
+// stories beside it, then a grid of the latest news. Refreshes every minute.
+export default function HeroHome() {
   const { language } = useLanguage();
-  const [data, setData] = useState([]);
+  const te = language === "te";
+  const { data, loading } = useNews({ limit: 50, refreshMs: 60_000 });
+  const [lead, ...rest] = data;
+  const side = rest.slice(0, 4);
+  const latest = rest.slice(4, 12);
 
-  const fetchData = async () => {
-    try {
-      const response = await axios.get(
-        "/api/newsEn/latest50"
-      );
-  
-      if (!response.data || !response.data.data || !Array.isArray(response.data.data)) {
-        console.error("Invalid API response format");
-        return;
-      }
-  
-      let responseData = response.data.data;
-  
-      // ✅ Sort all news (without filtering by 'Approved' status)
-      const sortedNews = responseData.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
-  
-      // ✅ Set sorted data to state
-      setData(sortedNews);
-  
-      console.log("Latest Post After Sorting:", sortedNews[0]); // Debugging Latest News
-    } catch (error) {
-      console.error("Unable to fetch news:", error);
-    }
-  };
-  
-useEffect(() => {
-  fetchData();
-  const interval = setInterval(fetchData, 30000);
-  return () => clearInterval(interval);
-}, []);
-
-
-  const mainPost = data.length > 0 ? data[0] : null;
-  const latestPosts = data.slice(1, 40); // Take next 40 latest posts
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
-  };
-
-  const timeAgo = (dateString) => {
-    const postDate = new Date(dateString);
-    const nowDate = new Date();
-    const difference = nowDate - postDate;
-
-    const minutesDifference = Math.floor(difference / (1000 * 60));
-    const hoursDifference = Math.floor(difference / (1000 * 60 * 60));
-    const daysDifference = Math.floor(difference / (1000 * 60 * 60 * 24));
-
-    if (minutesDifference < 60) return `${minutesDifference} m ago`;
-    if (hoursDifference < 24) return `${hoursDifference} h ago`;
-    return `${daysDifference} d ago`;
-  };
+  if (!loading && !lead) {
+    return (
+      <div className="card px-6 py-16 text-center">
+        <p className="font-display text-4xl font-extrabold text-brand-200">Q NEWS</p>
+        <p className="mt-2 font-semibold">{te ? "తాజా వార్తలు త్వరలో" : "Fresh stories are on their way"}</p>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <div className="lg:flex lg:gap-10 md:gap-5 lg:space-y-0 md:space-y-10 space-y-10">
-        {/* Main Post */}
-        {mainPost && (
-          <Link
-            href={{
-              pathname: `/news/${mainPost.newsId}`,
-              query: { language },
-            }}
-            passHref
-            key={mainPost.newsId}
-            className="lg:w-[60%] md:w-[60%] space-y-2"
-          >
-            <div className="w-[100%] lg:h-[420px] md:h-[393px] h-[250px] overflow-hidden">
-              <Image
-                alt="No Image Found"
-                src={mainPost.image}
-                width={500}
-                height={500}
-                className="w-[100%] lg:h-[420px] md:h-[393px] h-[250px] object-cover rounded-md shadow-md"
-                unoptimized={true}
-                priority={false}
-                loading="lazy"
-              />
+    <div className="space-y-10">
+      {/* Headline ticker */}
+      {data.length > 1 && (
+        <div className="card flex items-center overflow-hidden">
+          <span className="z-10 flex shrink-0 items-center gap-1.5 bg-brand-600 px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-white sm:px-4">
+            <FiZap className="animate-pulse-dot" />
+            {te ? "తాజా" : "Latest"}
+          </span>
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            <div className="flex w-max animate-ticker gap-10 whitespace-nowrap py-2.5 pl-6 hover:[animation-play-state:paused]">
+              {[...data.slice(0, 10), ...data.slice(0, 10)].map((news, i) => (
+                <Link key={`${news.newsId}-${i}`} href={newsHref(news, language)} className="text-sm font-medium text-ink-soft hover:text-brand-700">
+                  <span className="mr-2 text-brand-500">●</span>
+                  {headline(news, language)}
+                </Link>
+              ))}
             </div>
-            <div>
-              <div
-                className={`font-semibold hover:underline line-clamp-2 overflow-hidden text-ellipsis ${
-                  language === "en"
-                    ? `lg:text-[24px] md:text-[20px] text-[20px]`
-                    : `lg:text-[28px] md:text-[24px] text-[24px] ${ramaraja.className}`
-                }`}
-              >
-                {language === "en" ? mainPost.headlineEn : mainPost.headlineTe}
-              </div>
-            </div>
-            <div className="flex items-center gap-10 font-light text-gray-500">
-              <div>{formatDate(mainPost.createdAt)}</div>
-              <div>{timeAgo(mainPost.createdAt)}</div>
-            </div>
-          </Link>
-        )}
+          </div>
+        </div>
+      )}
 
-        {/* Other Latest Posts */}
-        <div className="lg:w-[40%] overflow-y-scroll my-10 h-[500px]">
-          {latestPosts.map((post) => (
-            <Link
-              href={{
-                pathname: `/news/${post.newsId}`,
-                query: { language },
-              }}
-              passHref
-              key={post.newsId}
-              className=""
-            >
-              <div className="flex w-full gap-4 pb-4">
-                <div className="w-[30%] h-24 overflow-hidden rounded-md flex items-center justify-center bg-gray-200">
-                  <Image
-                    alt="No Image Found"
-                    src={post.image}
-                    width={160}
-                    height={96}
-                    className="object-cover w-full h-full"
-                    loading="lazy"
-                    unoptimized={true}
-                    priority={false}
-                  />
-                </div>
-                <div className="w-[70%]">
-                  <div
-                    className={`font-semibold hover:underline line-clamp-2 overflow-hidden text-ellipsis ${
-                      language === "en"
-                        ? `text-[16px]`
-                        : `text-[18px] ${ramaraja.className}`
-                    }`}
-                  >
-                    {language === "en" ? post.headlineEn : post.headlineTe}
-                  </div>
-                  <div className="text-gray-500 font-light text-sm">
-                    {timeAgo(post.createdAt)}
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
+      {/* Lead + side stories */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {loading ? <FeatureSkeleton /> : <NewsCard news={lead} variant="feature" priority showSummary />}
+        <div className="grid content-start gap-3">
+          {loading
+            ? Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-[92px] rounded-2xl" />)
+            : side.map((news) => <NewsCard key={news.newsId} news={news} variant="row" />)}
         </div>
       </div>
+
+      {/* Latest grid */}
+      {(loading || latest.length > 0) && (
+        <section>
+          <SectionHeader title={te ? "తాజా వార్తలు" : "Latest News"} />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: 4 }, (_, i) => <CardSkeleton key={i} />)
+              : latest.map((news) => (
+                  <div key={news.newsId}>
+                    <NewsCard news={news} variant="row" className="sm:hidden" />
+                    <NewsCard news={news} className="hidden sm:flex" />
+                  </div>
+                ))}
+          </div>
+        </section>
+      )}
     </div>
   );
-};
-
-export default Page;
+}

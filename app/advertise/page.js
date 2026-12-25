@@ -18,23 +18,23 @@ const Page = () => {
 
           <p className="font-semibold">{translations.email}</p>
           <p>
-            <a href="mailto:advertise@yourwebsite.com" className="text-orange-600 hover:underline">
+            <a href="mailto:advertise@yourwebsite.com" className="text-brand-600 hover:underline">
               qnewsads@gmail.com
             </a>
           </p>
 
           <p className="font-semibold">{translations.social}</p>
           <p>
-          <a href="https://instagram.com/yourwebsite" target="_blank" className="text-orange-600 hover:underline">
+          <a href="https://instagram.com/yourwebsite" target="_blank" className="text-brand-600 hover:underline">
               {translations.youtube}
             </a>{" | "}
-            <a href="https://twitter.com/yourwebsite" target="_blank" className="text-orange-600 hover:underline">
+            <a href="https://twitter.com/yourwebsite" target="_blank" className="text-brand-600 hover:underline">
               {translations.twitter}
             </a>{" | "}
-            <a href="https://facebook.com/yourwebsite" target="_blank" className="text-orange-600 hover:underline">
+            <a href="https://facebook.com/yourwebsite" target="_blank" className="text-brand-600 hover:underline">
               {translations.facebook}
             </a>{" | "}
-            <a href="https://instagram.com/yourwebsite" target="_blank" className="text-orange-600 hover:underline">
+            <a href="https://instagram.com/yourwebsite" target="_blank" className="text-brand-600 hover:underline">
               {translations.instagram}
             </a>
           </p>

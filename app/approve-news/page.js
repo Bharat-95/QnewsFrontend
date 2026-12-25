@@ -119,32 +119,52 @@ const Page = () => {
     });
   };
   return (
-    <div className="p-6 min-h-screen">
-      <h1 className="text-3xl font-semibold mb-6">News List</h1>
-      {/* Check if there are no pending news */}
+    <div className="container-q py-8 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Newsroom</p>
+          <h1 className="font-display text-3xl font-bold text-ink">Approve News</h1>
+        </div>
+        <span className="chip">
+          {newsList.filter((news) => news.status === "Pending").length} pending
+        </span>
+      </div>
       {newsList.filter(news => news.status === 'Pending').length === 0 ? (
-        <p className="text-xl text-orange-500">No pending news to approve.</p>
+        <div className="card flex flex-col items-center gap-2 px-6 py-16 text-center">
+          <span className="text-4xl">✓</span>
+          <p className="text-lg font-semibold text-ink">All caught up</p>
+          <p className="text-sm text-ink-muted">No pending news to approve.</p>
+        </div>
       ) : (
-        <div className="flex flex-wrap gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {newsList
             .filter((news) => news.status === 'Pending')
             .map((news) => (
-              <div
+              <button
+                type="button"
                 key={news.newsId}
-                className="border border-orange-300 p-4 rounded-lg w-72 text-center cursor-pointer hover:bg-orange-200"
+                className="card card-hover group overflow-hidden text-left"
                 onClick={() => openModal(news)}
               >
-                <Image
-                  src={news.image}
-                  alt="No Image Found"
-                  width={500}
-                  height={500}
-                  className="w-full h-48 object-fit mb-4 rounded"
-                  unoptimized={true}
-                  
-                />
-                <h3 className="text-xl font-semibold">{news.headline}</h3>
-              </div>
+                <div className="img-zoom relative aspect-[16/10] bg-ink/5">
+                  {news.image ? (
+                    <Image
+                      src={news.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 25vw, 100vw"
+                      className="object-cover"
+                      unoptimized={true}
+                    />
+                  ) : null}
+                  <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold text-ink">Pending</span>
+                </div>
+                <div className="space-y-1.5 p-4">
+                  <p className="text-xs font-medium text-brand-600">{news.category}</p>
+                  <h3 className="headline line-clamp-3 text-base font-semibold text-ink">{news.headline || news.headlineEn}</h3>
+                  <p className="text-xs text-ink-muted">Tap to review and approve</p>
+                </div>
+              </button>
             ))}
         </div>
       )}
@@ -162,7 +182,7 @@ const Page = () => {
                   setSelectedNews({ ...selectedNews, headlineEn: e.target.value })
                 }
                 required
-                className="w-full bg-orange-50 text-black p-2 border border-orange-300 rounded-md"
+                className="w-full bg-white text-black p-2 border border-ink-line rounded-xl"
               />
             </div>
             <div>
@@ -174,7 +194,7 @@ const Page = () => {
                   setSelectedNews({ ...selectedNews, headlineTe: e.target.value })
                 }
                 required
-                className="w-full bg-orange-50 text-black p-2 border border-orange-300 rounded-md"
+                className="w-full bg-white text-black p-2 border border-ink-line rounded-xl"
               />
             </div>
             <div>
@@ -185,7 +205,7 @@ const Page = () => {
                   setSelectedNews({ ...selectedNews, newsEn: e.target.value })
                 }
                 required
-                className="w-full bg-orange-50 p-2 border border-orange-300 rounded-md h-32"
+                className="w-full bg-white p-2 border border-ink-line rounded-xl h-32"
               />
             </div>
             <div>
@@ -196,7 +216,7 @@ const Page = () => {
                   setSelectedNews({ ...selectedNews, newsTe: e.target.value })
                 }
                 required
-                className="w-full bg-orange-50 p-2 border border-orange-300 rounded-md h-32"
+                className="w-full bg-white p-2 border border-ink-line rounded-xl h-32"
               />
             </div>
             <div>
@@ -208,7 +228,7 @@ const Page = () => {
                   setSelectedNews({ ...selectedNews, category: e.target.value })
                 }
                 required
-                className="w-full bg-orange-50 p-2 border border-orange-300 rounded-md"
+                className="w-full bg-white p-2 border border-ink-line rounded-xl"
               />
             </div>
 
@@ -238,28 +258,28 @@ const Page = () => {
             <div className="mt-6 space-x-4">
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                className="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600"
               >
                 Save Changes
               </button>
               <button
                 type="button"
                 onClick={() => updateStatus('Approved')}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                className="px-4 py-2 bg-green-500 text-white rounded-2xl hover:bg-green-600"
               >
                 Approve
               </button>
               <button
                 type="button"
                 onClick={() => updateStatus('Unapproved')}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
+                className="px-4 py-2 bg-red-500 text-white rounded-2xl hover:bg-red-600"
               >
                 Unapprove
               </button>
               <button
                 type="button"
                 onClick={closeModal}
-                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400"
+                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-2xl hover:bg-gray-400"
               >
                 Cancel
               </button>

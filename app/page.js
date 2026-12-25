@@ -1,60 +1,24 @@
-import React from 'react';
-import HeroHome from '@/components/HeroHome';
-import Latest from '@/components/Latest';
-import Youtube from '@/components/Youtube';
-import Trending from '@/components/Trending';
-import Politics from '@/components/Political';
-import Hyderabad from '@/components/Hyderabad';
-import Telangana from '@/components/Telangana';
-import India from '@/components/India';
-import World from '@/components/World';
-import Business from '@/components/Business';
-import Health from '@/components/Health';
-import Sports from '@/components/Sports';
-import Film from '@/components/Film';
-import Others from '@/components/Others';
-import Survey from '@/components/Survey';
+"use client";
+import HeroHome from "@/components/HeroHome";
+import Youtube from "@/components/Youtube";
+import NewsSection from "@/components/news/NewsSection";
+import { useLanguage } from "@/context/languagecontext";
+import { CATEGORIES } from "@/lib/site";
 
-const Page = () => {
+// Home page order: lead stories, videos, then one strip per section.
+const HOME_SECTIONS = ["Political", "Hyderabad", "Telangana", "India", "World", "Business", "Sports", "Film", "Health", "Others"];
+
+export default function Page() {
+  const { translations: t } = useLanguage();
+  const sections = HOME_SECTIONS.map((value) => CATEGORIES.find((c) => c.value === value)).filter(Boolean);
+
   return (
-    <div className="lg:p-[32px] md:p-[20px] p-[10px] space-y-[32px]">
-      {/* AdSense Ad */}
-      {/*<div className="w-full m-[10px]">
-        <ins
-          className="adsbygoogle"
-          style={{ display: 'block' }}
-          data-ad-client="ca-pub-5147970592590624"
-          data-ad-slot="7547677944"
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        ></ins>
-        <script>
-          {`(adsbygoogle = window.adsbygoogle || []).push({});`}
-        </script>
-      </div> */}
-
-      {/* Hero Section */}
-      {/*<Survey /> */}
+    <div className="container-q space-y-12 py-6 sm:py-8">
       <HeroHome />
-
-      {/* Main Content */}
-      <div className="flex justify-between gap-4">
-        <div className=" w-[100%]">
-          <Youtube />
-          <Politics />
-          <Hyderabad />
-          <Telangana />
-          <India />
-          <World />
-          <Business />
-          <Sports />
-          <Film />
-          <Others />
-        </div>
-       
-      </div>
+      <Youtube />
+      {sections.map((c) => (
+        <NewsSection key={c.value} category={c.value} title={t[c.sectionKey] || t[c.labelKey]} href={c.path} />
+      ))}
     </div>
   );
-};
-
-export default Page;
+}

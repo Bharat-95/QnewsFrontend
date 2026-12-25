@@ -72,17 +72,17 @@ const Page = () => {
   }, []);
 
   return (
-    <div className=" min-h-screen lg:py-10 py-5">
+    <div className="min-h-screen lg:py-10 py-5">
       <div className="text-black text-2xl font-bold underline flex justify-center pb-4">
         {translations.userlist}
       </div>
-      <div className="lg:grid lg:grid-cols-3 md:grid md:grid-cols-2  text-black gap-10 lg:m-20 md:m-4 m-2 lg:space-y-0 md:space-y-0 space-y-5">
+      <div className="lg:grid lg:grid-cols-3 md:grid md:grid-cols-2 text-black gap-10 lg:m-20 md:m-4 m-2 lg:space-y-0 md:space-y-0 space-y-5">
         {data
           .filter((user) => user.role === "User")
           .map((user) => (
             <div
               key={user.qnews}
-              className="bg-orange-200 lg:hover:transform duration-500 lg:hover:translate-x-2 lg:hover:-translate-y-2 cursor-pointer space-y-2 px-10 py-4 shadow-md rounded-md shadow-gray-500 w-[100%]"
+              className="bg-white card-hover cursor-pointer space-y-2 px-10 py-4 shadow-card rounded-xl w-[100%]"
             >
               <div className="flex gap-2">
                 <div className="font-bold">{translations.name} : </div>
@@ -104,7 +104,7 @@ const Page = () => {
               <div className="flex gap-4 mt-4">
                 <button
                   onClick={() => deleteUser(user.qnews)}
-                  className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-700"
+                  className="bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-700"
                 >
                   Delete
                 </button>

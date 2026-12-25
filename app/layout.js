@@ -1,40 +1,26 @@
-import localFont from "next/font/local";
 import Script from "next/script"; // Import next/script
 import "./globals.css";
 import { LanguageProvider } from "@/context/languagecontext";
 import Header from "@/components/Header";
 import AuthBridge from "@/components/AuthBridge";
 import Footer from "@/components/Footer";
-import { Poppins } from "next/font/google";
 import FontWrapper from "@/components/Fontwrapper";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
+import { fontVariables } from "@/lib/fonts";
 
 export const metadata = {
   title: "Q News",
   description: "Voice of People",
 };
 
+export const viewport = {
+  themeColor: "#e5520b",
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="bg-orange-50">
+    <html lang="te" data-lang="te" className={fontVariables} suppressHydrationWarning>
       <head></head>
-      <body className="font-sans">
+      <body>
         {/* Google Analytics Script */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-REH7Y6Y3XH"
@@ -74,7 +60,7 @@ export default function RootLayout({ children }) {
           <FontWrapper>
             <Header />
 
-            <div className="lg:pt-[10%] md:pt-[20%] pt-[35%]">{children}</div>
+            <main className="flex-1 pt-[var(--header-h)]">{children}</main>
 
             <Footer />
           </FontWrapper>

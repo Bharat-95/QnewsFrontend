@@ -3,7 +3,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../../context/languagecontext";
 import { useRouter } from "next/navigation";
-import { FaEye, FaEyeSlash } from "react-icons/fa"; 
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import AuthShell from "@/components/AuthShell";
 
 const Page = () => {
   const { translations } = useLanguage();
@@ -55,75 +56,71 @@ const Page = () => {
   };
 
   return (
-    <div className="text-black p-4 flex items-center justify-center ">
-      <div className="rounded-md p-[50px]   space-y-10 lg:w-[40%] md:w-[60%]">
-        <div className="text-2xl font-bold flex justify-center underline">{translations.logIn}</div>
+    <AuthShell title={translations.logIn}>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <label className="label-q" htmlFor="email">{translations.emailAddress}</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={translations.enterEmail}
+            className="input-q"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={isSubmitting}
+            required
+          />
+        </div>
 
-        <form className="space-y-4 " onSubmit={handleSubmit}>
-          <div className="space-y-1">
-            <div>{translations.emailAddress}</div>
+        <div>
+          <div className="flex items-center justify-between">
+            <label className="label-q" htmlFor="password">{translations.password}</label>
+            <Link href="/password" className="mb-1.5 text-xs font-semibold text-brand-700 hover:underline">
+              {translations.forgotPassword}
+            </Link>
+          </div>
+          <div className="relative">
             <input
-              type="email"
-              placeholder={translations.enterEmail}
-              className="w-[90%] h-10 bg-orange-200 rounded-md p-2 text-black focus:outline-none" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder={translations.password}
+              className="input-q pr-11"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               disabled={isSubmitting}
+              required
             />
-          </div>
-
-          <div className="space-y-1 relative ">
-            <div>{translations.password}</div>
-            <div className="w-[90%] bg-orange-200 justify-between rounded-md flex items-center px-2">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder={translations.password}
-                className="w-[90%] h-10 bg-orange-200 rounded-md p-2 text-black pr-10 focus:outline-none"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isSubmitting}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)} 
-                disabled={isSubmitting}
-              >
-                {showPassword ? <FaEyeSlash color="black" /> : <FaEye color="black" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex justify-between text-[10px] px-12">
-            <div></div>
-            <div>
-              <Link href="/password" className="hover:">
-                {translations.forgotPassword}
-              </Link>
-            </div>
-          </div>
-
-          {error && <div className="text-red-500">{error}</div>}
-
-          <div className="flex gap-2">
-            <input type="checkbox" required disabled={isSubmitting}/>
-            <div className="lg:text-[14px] md:text-[14px] text-[8px]">{translations.acceptTerms}</div>
-          </div>
-          <div className="py-4">
             <button
-              type="submit"
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
               disabled={isSubmitting}
-              className="flex justify-center bg-orange-500 text-white rounded-md font-bold h-10 w-[90%] items-center shadow-md hover:bg-orange-600 hover:transform hover:translate-x-[1px] hover:-translate-y-[1px] duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-ink-muted hover:text-ink"
             >
-              {isSubmitting ? "Logging in..." : translations.logIn}
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
             </button>
           </div>
-          <div className="flex justify-center gap-2 lg:text-[14px] md:text-[14px] text-[10px]">
-            {translations.noAccount}
-            <Link href="/signUp" className="text-orange-600">{translations.signUp}</Link>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{error}</div>}
+
+        <label className="flex items-start gap-2 text-xs text-ink-muted">
+          <input type="checkbox" required disabled={isSubmitting} className="mt-0.5 accent-brand-600" />
+          <span>{translations.acceptTerms}</span>
+        </label>
+
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-3 text-base">
+          {isSubmitting ? "Logging in..." : translations.logIn}
+        </button>
+
+        <p className="text-center text-sm text-ink-muted">
+          {translations.noAccount}{" "}
+          <Link href="/signUp" className="font-semibold text-brand-700 hover:underline">{translations.signUp}</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 };
 

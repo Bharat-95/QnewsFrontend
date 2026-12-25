@@ -18,7 +18,7 @@ const EMPTY = {
   active: true,
 };
 
-const inputClass = "w-full border bg-orange-50 border-orange-300 p-2 rounded-md";
+const inputClass = "input-q";
 
 export default function ManageStaffPage() {
   const router = useRouter();
@@ -123,50 +123,53 @@ export default function ManageStaffPage() {
   const districtLabel = (key) => (key ? t[key] || key : "");
 
   return (
-    <div className="py-10 px-4 lg:px-20">
+    <div className="container-q py-8 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
-        <h1 className="text-2xl font-bold underline">{t.managestaff || "Manage Staff"}</h1>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Newsroom</p>
+          <h1 className="font-display text-3xl font-bold text-ink">{t.managestaff || "Manage Staff"}</h1>
+        </div>
         <button
           onClick={() => openForm(null)}
-          className="bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600"
+          className="btn btn-primary"
         >
           + {t.addstaff || "Add Staff"}
         </button>
       </div>
 
       {loading ? (
-        <div className="text-gray-600">{t.loading || "Loading..."}</div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[0,1,2].map((i)=>(<div key={i} className="card space-y-3 p-4"><div className="flex items-center gap-3"><div className="skeleton h-14 w-14 rounded-full" /><div className="flex-1 space-y-2"><div className="skeleton h-4 w-2/3 rounded" /><div className="skeleton h-3 w-1/2 rounded" /></div></div></div>))}</div>
       ) : staff.length === 0 ? (
-        <div className="text-gray-600">{t.nostaff || "No staff yet. Add your first reporter."}</div>
+        <div className="card flex flex-col items-center gap-2 px-6 py-16 text-center"><span className="text-4xl">🧑‍💼</span><p className="text-sm text-ink-muted">{t.nostaff || "No staff yet. Add your first reporter."}</p></div>
       ) : (
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {staff.map((m) => (
             <div
               key={m.staffId}
-              className={`bg-orange-100 p-4 rounded-md shadow-md shadow-gray-400 space-y-3 ${m.active ? "" : "opacity-60"}`}
+              className={`card card-hover space-y-3 p-4 ${m.active ? "" : "opacity-60"}`}
             >
               <div className="flex items-center gap-3">
                 <StaffAvatar photo={m.photo} name={m.nameEn} size={56} />
                 <div className="min-w-0">
-                  <div className="font-bold truncate">{m.nameEn}</div>
-                  {m.nameTe && <div className="text-sm truncate">{m.nameTe}</div>}
-                  <div className="text-sm text-gray-700 truncate">
+                  <div className="truncate font-semibold text-ink">{m.nameEn}</div>
+                  {m.nameTe && <div className="truncate text-sm text-ink-soft">{m.nameTe}</div>}
+                  <div className="truncate text-sm text-ink-muted">
                     {[m.designation, m.area, districtLabel(m.district)].filter(Boolean).join(" · ")}
                   </div>
                 </div>
               </div>
-              {m.phone && <div className="text-sm">📞 {m.phone}</div>}
-              <div className="text-xs font-semibold">
+              {m.phone && <div className="text-sm text-ink-soft">📞 {m.phone}</div>}
+              <div className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${m.active ? "bg-emerald-50 text-emerald-700" : "bg-ink/5 text-ink-muted"}`}>
                 {m.active ? t.staffActive || "Active" : t.staffInactive || "Inactive (hidden when adding news)"}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => openForm(m)} className="bg-blue-500 text-white px-3 py-1 rounded-md hover:bg-blue-700">
+              <div className="flex flex-wrap gap-2 border-t border-ink-line pt-3">
+                <button onClick={() => openForm(m)} className="btn btn-outline px-3 py-1.5 text-sm">
                   {t.edit || "Edit"}
                 </button>
-                <button onClick={() => toggleActive(m)} className="bg-gray-500 text-white px-3 py-1 rounded-md hover:bg-gray-700">
+                <button onClick={() => toggleActive(m)} className="btn btn-ghost px-3 py-1.5 text-sm">
                   {m.active ? t.deactivate || "Deactivate" : t.activate || "Activate"}
                 </button>
-                <button onClick={() => remove(m)} className="bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-700">
+                <button onClick={() => remove(m)} className="btn ml-auto px-3 py-1.5 text-sm text-red-600 hover:bg-red-50">
                   {t.delete || "Delete"}
                 </button>
               </div>
@@ -180,7 +183,7 @@ export default function ManageStaffPage() {
           <form
             onSubmit={save}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white lg:w-[40%] w-[90%] max-h-[90vh] overflow-y-auto p-6 rounded-md shadow-md space-y-3"
+            className="bg-white lg:w-[40%] w-[90%] max-h-[90vh] overflow-y-auto p-6 rounded-xl shadow-card space-y-3"
           >
             <h2 className="text-xl font-bold">
               {form.staffId ? t.editstaff || "Edit Staff" : t.addstaff || "Add Staff"}
@@ -249,10 +252,10 @@ export default function ManageStaffPage() {
             {error && <div className="text-red-600 text-sm">{error}</div>}
 
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" disabled={saving} onClick={() => setForm(null)} className="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-700">
+              <button type="button" disabled={saving} onClick={() => setForm(null)} className="btn btn-ghost">
                 {t.cancel || "Cancel"}
               </button>
-              <button type="submit" disabled={saving} className="bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600 disabled:opacity-60">
+              <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-60">
                 {saving ? t.saving || "Saving..." : t.save || "Save"}
               </button>
             </div>

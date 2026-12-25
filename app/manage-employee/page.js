@@ -89,7 +89,7 @@ const Page = () => {
           .map((user) => (
             <div
               key={user.qnews}
-              className="bg-orange-200 lg:hover:transform duration-500 lg:hover:translate-x-2 lg:hover:-translate-y-2  p-4 shadow-md space-y-2 rounded-md shadow-gray-500 cursor-pointer"
+              className="bg-white card-hover p-4 shadow-card space-y-2 rounded-xl cursor-pointer"
               
             >
               <div onClick={() => openModal(user)}>
@@ -112,7 +112,7 @@ const Page = () => {
             </div>
             <button
               onClick={() => deleteUser(user.qnews)}
-              className="mt-4 flex justify-center bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-700"
+              className="mt-4 flex justify-center bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-700"
             >
               Delete
             </button>
@@ -129,7 +129,7 @@ const Page = () => {
           onClick={closeModal}
         >
           <div
-            className="bg-white lg:w-[40%] w-[80%] p-8 rounded-md shadow-md space-y-4"
+            className="bg-white lg:w-[40%] w-[80%] p-8 rounded-xl shadow-card space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-xl font-bold">Edit Employee</h2>
@@ -145,7 +145,7 @@ const Page = () => {
                       firstName: e.target.value,
                     })
                   }
-                  className="border p-2 w-full rounded-md"
+                  className="border p-2 w-full rounded-xl"
                 />
               </div>
               <div>
@@ -159,7 +159,7 @@ const Page = () => {
                       lastName: e.target.value,
                     })
                   }
-                  className="border p-2 w-full rounded-md"
+                  className="border p-2 w-full rounded-xl"
                 />
               </div>
               <div>
@@ -167,7 +167,7 @@ const Page = () => {
                 <input
                   type="email"
                   value={selectedEmployee.qnews}
-                  className="border p-2 w-full rounded-md"
+                  className="border p-2 w-full rounded-xl"
                   onChange={(e) =>
                     setSelectedEmployee({
                       ...selectedEmployee,
@@ -187,13 +187,13 @@ const Page = () => {
                       phoneNumber: e.target.value,
                     })
                   }
-                  className="border p-2 w-full rounded-md"
+                  className="border p-2 w-full rounded-xl"
                 />
               </div>
               <div>
                 <label className="block font-bold">Role</label>
                 <select
-              className="w-[90%] h-10 rounded-md p-2 text-black"
+              className="w-[90%] h-10 rounded-xl p-2 text-black"
               value={selectedEmployee.role}
               onChange={(e) => setSelectedEmployee({ ...selectedEmployee, role: e.target.value, }) }
             >
@@ -207,13 +207,13 @@ const Page = () => {
             <div className="flex justify-end gap-2 mt-4">
               <button
                 onClick={closeModal}
-                className="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-700"
+                className="bg-gray-500 text-white px-4 py-2 rounded-xl hover:bg-gray-700"
               >
                 Cancel
               </button>
               <button
                 onClick={handleUpdate}
-                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                className="bg-blue-500 text-white px-4 py-2 rounded-xl hover:bg-blue-700"
               >
                 Save
               </button>

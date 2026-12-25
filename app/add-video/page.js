@@ -79,7 +79,7 @@ const Page = () => {
               value={titleEn}
               onChange={(e) => setTitleEn(e.target.value)}
               required
-              className="mx-auto px-4 py-2 border rounded-md bg-orange-50 border-orange-300 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full"
+              className="mx-auto px-4 py-2 border rounded-xl bg-white border-ink-line focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
             />
           </div>
 
@@ -92,7 +92,7 @@ const Page = () => {
               value={titleTe}
               onChange={(e) => setTitleTe(e.target.value)}
               required
-              className="mx-auto px-4 py-2 border bg-orange-50 rounded-md border-orange-300 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full"
+              className="mx-auto px-4 py-2 border bg-white rounded-xl border-ink-line focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
             />
           </div>
 
@@ -105,7 +105,7 @@ const Page = () => {
     value={category}
     onChange={(e) => setCategory(e.target.value)}
     required
-    className="mx-auto px-4 py-2 border bg-orange-50 rounded-md border-orange-300 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full"
+    className="mx-auto px-4 py-2 border bg-white rounded-xl border-ink-line focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
   >
     <option value="" disabled>
       {translations.enterCategory} {/* This will act as a placeholder */}
@@ -117,7 +117,7 @@ const Page = () => {
 
 
           <div className="flex flex-col">
-            <label htmlFor="URL" className="text-lg font-medium text-gray-700 mb-2 ">{translations.enterUrl}</label>
+            <label htmlFor="URL" className="text-lg font-medium text-gray-700 mb-2">{translations.enterUrl}</label>
             <input
               type="text"
               id="URL"
@@ -125,7 +125,7 @@ const Page = () => {
               value={URL}
               onChange={(e) => setUrl(e.target.value)}
               required
-              className="mx-auto px-4 bg-orange-50 py-2 border rounded-md border-orange-300 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full"
+              className="mx-auto px-4 bg-white py-2 border rounded-xl border-ink-line focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
             />
           </div>
           
@@ -135,13 +135,13 @@ const Page = () => {
               type="file"
               onChange={(e) => setThumbnail(e.target.files[0])}
               required
-              className="mx-auto px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400 w-full"
+              className="mx-auto px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full bg-brand-600 text-white py-2 rounded-xl hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             {translations.submitVideo}
           </button>

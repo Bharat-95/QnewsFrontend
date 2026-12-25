@@ -92,13 +92,13 @@ const Page = () => {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md mb-4"
+            className="w-full p-2 border border-gray-300 rounded-xl mb-4"
             placeholder="Enter your email"
           />
           <button
             onClick={sendOtp}
             disabled={isSendingOtp}
-            className="w-full p-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
+            className="w-full p-2 bg-brand-600 text-white rounded-xl hover:bg-brand-600"
           >
             {isSendingOtp ? 'Sending OTP...' : 'Send OTP'}
           </button>
@@ -112,13 +112,13 @@ const Page = () => {
             type="text"
             value={otp}
             onChange={(e) => setOtp(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md mb-4"
+            className="w-full p-2 border border-gray-300 rounded-xl mb-4"
             placeholder="Enter OTP"
           />
           <button
             onClick={verifyOtp}
             disabled={isVerifyingOtp}
-            className="w-full p-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
+            className="w-full p-2 bg-brand-600 text-white rounded-xl hover:bg-brand-600"
           >
             {isVerifyingOtp ? 'Verifying OTP...' : 'Verify OTP'}
           </button>
@@ -132,7 +132,7 @@ const Page = () => {
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md mb-4"
+            className="w-full p-2 border border-gray-300 rounded-xl mb-4"
             placeholder="New Password"
           />
           <label className="block text-sm font-medium mb-2">Confirm your new password:</label>
@@ -140,12 +140,12 @@ const Page = () => {
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-md mb-4"
+            className="w-full p-2 border border-gray-300 rounded-xl mb-4"
             placeholder="Confirm Password"
           />
           <button
             onClick={resetPassword}
-            className="w-full p-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+            className="w-full p-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600"
           >
             Reset Password
           </button>

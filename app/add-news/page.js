@@ -1,104 +1,74 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLanguage } from "../../context/languagecontext";
 import { Editor, EditorState, RichUtils } from "draft-js";
 import "draft-js/dist/Draft.css";
 import { stateToHTML } from "draft-js-export-html";
+import { FiCheckCircle, FiImage, FiUploadCloud } from "react-icons/fi";
+import { useLanguage } from "../../context/languagecontext";
 import { uploadFile } from "@/lib/client/storageUpload";
 import StaffAvatar from "@/components/StaffAvatar";
+import { CATEGORIES, DISTRICTS, EXTRA_CATEGORIES } from "@/lib/site";
+
+const DISTRICT_OPTION = "__district__";
+
+function RichEditor({ label, state, onChange, placeholder }) {
+  const style = (s) => onChange(RichUtils.toggleInlineStyle(state, s));
+  const current = state.getCurrentInlineStyle();
+  return (
+    <div>
+      <label className="label-q">{label}</label>
+      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-ink-line focus-within:ring-2 focus-within:ring-brand-500">
+        <div className="flex gap-1 border-b border-ink-line bg-paper px-2 py-1.5">
+          {[
+            ["BOLD", "B", "font-bold"],
+            ["ITALIC", "I", "italic"],
+            ["UNDERLINE", "U", "underline"],
+          ].map(([s, text, cls]) => (
+            <button
+              key={s}
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                style(s);
+              }}
+              className={`h-8 w-8 rounded-lg text-sm ${cls} ${current.has(s) ? "bg-brand-100 text-brand-700" : "text-ink-soft hover:bg-ink/5"}`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <div className="min-h-[260px] px-4 py-3 text-[15px] leading-7">
+          <Editor editorState={state} onChange={onChange} placeholder={placeholder} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const Page = () => {
   const router = useRouter();
-  const { translations } = useLanguage();
-
+  const { translations: t } = useLanguage();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [headlineEn, setHeadlineEn] = useState("");
   const [headlineTe, setHeadlineTe] = useState("");
-  const [newsEn, setNewsEn] = useState(EditorState.createEmpty()); // Initialize editor state
-  const [newsTe, setNewsTe] = useState(EditorState.createEmpty()); // Initialize editor state
+  const [newsEn, setNewsEn] = useState(() => EditorState.createEmpty());
+  const [newsTe, setNewsTe] = useState(() => EditorState.createEmpty());
   const [category, setCategory] = useState("");
-  const [selectedDistrict, setSelectedDistrict] = useState("");
+  const [district, setDistrict] = useState("");
   const [staffId, setStaffId] = useState("");
   const [staffList, setStaffList] = useState([]);
   const [image, setImage] = useState(null);
-  const [loading, setIsLoading] = useState(false);
-
-  const handleInlineStyleClick = (style) => {
-    const newState = RichUtils.toggleInlineStyle(newsEn, style);
-    setNewsEn(newState); // Update the English editor state
-  };
-
-  const handleTeInlineStyleClick = (style) => {
-    const newState = RichUtils.toggleInlineStyle(newsTe, style);
-    setNewsTe(newState); // Update the Telugu editor state
-  };
-
-  const categories = [
-    translations.selectcategory,
-    translations.spadex,
-    translations.home,
-    translations.districts,
-    translations.hyderabad,
-    translations.politics,
-    translations.telangana,
-    translations.india,
-    translations.world,
-    translations.business,
-    translations.health,
-    translations.sports,
-    translations.film,
-    translations.others,
-  ];
-
-  const districts = [
-    translations.adilabad,
-    translations.bhadradri,
-    translations.hanumakonda,
-    translations.hyderabad,
-    translations.jagitial,
-    translations.jangoan,
-    translations.bupalpally,
-    translations.gadwal,
-    translations.kamareddy,
-    translations.karimnagar,
-    translations.khammam,
-    translations.bheem,
-    translations.mahabubabad,
-    translations.mahabubnagar,
-    translations.mancherial,
-    translations.medak,
-    translations.malkajgiri,
-    translations.mulugu,
-    translations.nagarkurnool,
-    translations.nalgonda,
-    translations.narayanpet,
-    translations.nirmal,
-    translations.nizamabad,
-    translations.peddapalli,
-    translations.sircilla,
-    translations.rangareddy,
-    translations.sangareddy,
-    translations.siddipet,
-    translations.suryapet,
-    translations.vikarabad,
-    translations.wanaparthy,
-    translations.warangal,
-    translations.yadadri,
-  ];
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     const role = localStorage.getItem("role");
     const token = localStorage.getItem("token");
-
-    if (token && ["Employee", "Admin", "SuperAdmin"].includes(role)) {
-      setIsAuthorized(true);
-    } else {
-      router.push("/unauthorized");
-    }
+    if (token && ["Employee", "Admin", "SuperAdmin"].includes(role)) setIsAuthorized(true);
+    else router.push("/unauthorized");
   }, [router]);
 
-  // Active reporters for the byline picker.
   useEffect(() => {
     if (!isAuthorized) return;
     fetch("/api/staff?active=1")
@@ -107,281 +77,171 @@ const Page = () => {
       .catch(() => setStaffList([]));
   }, [isAuthorized]);
 
-  const selectedStaff = staffList.find((m) => m.staffId === staffId);
+  const preview = useMemo(() => (image ? URL.createObjectURL(image) : ""), [image]);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
-  if (!isAuthorized) {
-    return null;
-  }
+  if (!isAuthorized) return null;
+
+  const selectedStaff = staffList.find((m) => m.staffId === staffId);
+  // Category options carry the stored (English) value; labels follow the screen language.
+  const categoryOptions = [
+    ...CATEGORIES.map((c) => ({ value: c.value, label: t[c.labelKey] })),
+    ...EXTRA_CATEGORIES.map((c) => ({ value: c.value, label: t[c.labelKey] })),
+    { value: "Home", label: t.home },
+  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
+    setMessage(null);
+    const finalCategory = category === DISTRICT_OPTION ? district : category;
+    if (!finalCategory) return setMessage({ type: "error", text: t.selectcategory || "Select a category" });
+    if (!staffId) return setMessage({ type: "error", text: t.selectstaff || "Select a reporter" });
+    if (!image) return setMessage({ type: "error", text: t.image || "Add a photo" });
 
-    if (category === translations.districts && !selectedDistrict) {
-      alert(translations.selectdistrict);
-      setIsLoading(false);
-      return;
-    }
-
+    setLoading(true);
     try {
-      // uploadFile compresses the image (resize only, never crops).
-      const uploadedImageUrl = await uploadFile(image, {
-        folder: "news-images",
-      });
-
+      const imageUrl = await uploadFile(image, { folder: "news-images" });
       const formData = new FormData();
       formData.append("headlineEn", headlineEn);
       formData.append("headlineTe", headlineTe);
-      formData.append("newsEn", stateToHTML(newsEn.getCurrentContent())); // Use getPlainText to get the editor content
-      formData.append("newsTe", stateToHTML(newsTe.getCurrentContent())); // Send HTML for newsTe
-      formData.append(
-        "category",
-        category === translations.districts ? selectedDistrict : category
-      );
+      formData.append("newsEn", stateToHTML(newsEn.getCurrentContent()));
+      formData.append("newsTe", stateToHTML(newsTe.getCurrentContent()));
+      formData.append("category", finalCategory);
       formData.append("staffId", staffId);
-      formData.append("image", uploadedImageUrl);
+      formData.append("image", imageUrl);
 
-      const response = await fetch(
-        "/api/newsEn",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const response = await fetch("/api/newsEn", { method: "POST", body: formData });
+      const json = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(json.message || "Failed to add news.");
 
-      if (response.ok) {
-        alert("News added successfully!");
-        // Reset form fields
-        setHeadlineEn("");
-        setHeadlineTe("");
-        setNewsEn(EditorState.createEmpty());
-        setNewsTe(EditorState.createEmpty());
-        setCategory("");
-        setSelectedDistrict("");
-        setStaffId("");
-        setImage("");
-      } else {
-        alert("Failed to add news.");
-      }
+      setMessage({ type: "ok", text: "News added. It will appear once an admin approves it." });
+      setHeadlineEn("");
+      setHeadlineTe("");
+      setNewsEn(EditorState.createEmpty());
+      setNewsTe(EditorState.createEmpty());
+      setCategory("");
+      setDistrict("");
+      setImage(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
-      console.error("Error adding news:", error);
+      setMessage({ type: "error", text: error.message || "Failed to add news." });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen  my-10">
-      <div className="p-10 w-[90%] md:w-[80%]">
-        <div className="text-center text-[24px] font-bold py-5">
-          {translations.addnews} :
+    <div className="container-q max-w-4xl py-8 sm:py-12">
+      <p className="text-xs font-semibold uppercase tracking-[.2em] text-brand-600">Newsroom</p>
+      <h1 className="headline mt-1 text-3xl !font-bold">{t.addnews}</h1>
+
+      {message && (
+        <div
+          className={`mt-5 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium ${
+            message.type === "ok" ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "bg-red-50 text-red-700 ring-1 ring-red-200"
+          }`}
+        >
+          {message.type === "ok" && <FiCheckCircle />} {message.text}
         </div>
-        <form className="space-y-5" onSubmit={handleSubmit}>
+      )}
+
+      <form className="mt-6 space-y-6" onSubmit={handleSubmit}>
+        <div className="card space-y-5 p-5 sm:p-6">
           <div>
-            <label className="block text-[18px] mb-2">
-              {translations.headlineEn} :
-            </label>
-            <input
-              type="text"
-              placeholder={translations.headlineEn}
-              value={headlineEn}
-              className="w-full border  bg-orange-50 border-orange-300 p-2 rounded-md"
-              onChange={(e) => setHeadlineEn(e.target.value)}
-              required
-            />
+            <label className="label-q">{t.headlineEn}</label>
+            <input type="text" placeholder={t.headlineEn} value={headlineEn} className="input-q" onChange={(e) => setHeadlineEn(e.target.value)} required />
           </div>
-
           <div>
-            <label className="block text-[18px] mb-2">
-              {translations.headlineTe} :
-            </label>
-            <input
-              type="text"
-              placeholder={translations.headlineTe}
-              value={headlineTe}
-              className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
-              onChange={(e) => setHeadlineTe(e.target.value)}
-              required
-            />
+            <label className="label-q">{t.headlineTe}</label>
+            <input type="text" placeholder={t.headlineTe} value={headlineTe} className="input-q font-te" onChange={(e) => setHeadlineTe(e.target.value)} required />
           </div>
+          <RichEditor label={t.newsEn} state={newsEn} onChange={setNewsEn} placeholder={t.newsEn} />
+          <RichEditor label={t.newsTe} state={newsTe} onChange={setNewsTe} placeholder={t.newsTe} />
+        </div>
 
+        <div className="card grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
           <div>
-            <label className="block text-[18px] mb-2">
-              {translations.newsEn} :
-            </label>
-
-            {/* Toolbar for RichUtils */}
-            <div className="flex mb-2">
-              <button
-                type="button"
-                onClick={() => handleInlineStyleClick("BOLD")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                B
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInlineStyleClick("ITALIC")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                I
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInlineStyleClick("UNDERLINE")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                U
-              </button>
-            </div>
-            <div className="w-full border bg-orange-50 p-2 border-orange-300 h-[1000px] rounded-md">
-
-            <Editor
-              editorState={newsEn} // Bind the editor state to the component
-              onChange={setNewsEn} // Update editor state
-              placeholder={translations.newsEn}
-             className="w-full border bg-orange-50 border-orange-300 h-[1000px] rounded-md"
-            />
-            </div>
-          </div>
-
-          {/* Editor for Telugu News */}
-          <div>
-            <label className="block text-[18px] mb-2">
-              {translations.newsTe} :
-            </label>
-
-            {/* Toolbar for RichUtils */}
-            <div className="flex mb-2">
-              <button
-                type="button"
-                onClick={() => handleTeInlineStyleClick("BOLD")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                B
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTeInlineStyleClick("ITALIC")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                I
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTeInlineStyleClick("UNDERLINE")}
-                className="px-3 py-1 bg-gray-300 rounded-md text-black"
-              >
-                U
-              </button>
-            </div>
-
-            <div className="w-full border bg-orange-50 p-2 border-orange-300 h-[1000px] rounded-md">
-
-            <Editor
-              editorState={newsTe} // Bind the editor state to the component
-              onChange={setNewsTe} // Update editor state
-              placeholder={translations.newsTe}
-             
-            
-            />
-            </div>
-          </div>
-
-
-          <div>
-            <label className="block text-[18px] mb-2">
-              {translations.category} :
-            </label>
-            <select
-              className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-            >
-              {categories.map((option, index) => (
-                <option key={index} value={option}>
-                  {option}
+            <label className="label-q">{t.category}</label>
+            <select className="input-q" value={category} onChange={(e) => setCategory(e.target.value)} required>
+              <option value="">{t.selectcategory}</option>
+              {categoryOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
                 </option>
               ))}
+              <option value={DISTRICT_OPTION}>{t.districts}</option>
             </select>
           </div>
-
-          {/* Conditional rendering for districts */}
-          {category === translations.districts && (
+          {category === DISTRICT_OPTION && (
             <div>
-              <label className="block text-[18px] mb-2">
-                {translations.districts} :
-              </label>
-              <select
-                className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
-                value={selectedDistrict}
-                onChange={(e) => setSelectedDistrict(e.target.value)}
-                required
-              >
-                <option value="">{translations.selectdistrict}</option>
-                {districts.map((district, index) => (
-                  <option key={index} value={district}>
-                    {district}
+              <label className="label-q">{t.districts}</label>
+              <select className="input-q" value={district} onChange={(e) => setDistrict(e.target.value)} required>
+                <option value="">{t.selectdistrict}</option>
+                {DISTRICTS.map((d) => (
+                  <option key={d.key} value={d.value}>
+                    {t[d.key] || d.value}
                   </option>
                 ))}
               </select>
             </div>
           )}
 
-          <div>
-            <label className="block text-[18px] mb-2">
-              {translations.selectstaff || "Reporter"} :
-            </label>
+          <div className="sm:col-span-2">
+            <label className="label-q">{t.selectstaff || "Reporter"}</label>
             {staffList.length === 0 ? (
-              <div className="text-sm text-gray-700">
-                {translations.nostaffadd || "No staff added yet. An admin can add reporters on the Manage Staff page."}
-              </div>
+              <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
+                {t.nostaffadd || "No staff added yet. An admin can add reporters on the Manage Staff page."}
+              </p>
             ) : (
-              <select
-                value={staffId}
-                className="w-full border bg-orange-50 border-orange-300 p-2 rounded-md"
-                onChange={(e) => setStaffId(e.target.value)}
-                required
-              >
-                <option value="">{translations.selectstaff || "Select reporter"}</option>
-                {staffList.map((m) => (
-                  <option key={m.staffId} value={m.staffId}>
-                    {[m.nameEn, m.designation, m.area || (m.district && translations[m.district])].filter(Boolean).join(" · ")}
-                  </option>
-                ))}
-              </select>
-            )}
-            {selectedStaff && (
-              <div className="flex items-center gap-3 mt-2 text-sm text-gray-700">
-                <StaffAvatar photo={selectedStaff.photo} name={selectedStaff.nameEn} size={36} />
-                <span className="font-semibold">{selectedStaff.nameEn}</span>
-                <span>{[selectedStaff.area, selectedStaff.district && translations[selectedStaff.district]].filter(Boolean).join(", ")}</span>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <select value={staffId} className="input-q sm:flex-1" onChange={(e) => setStaffId(e.target.value)} required>
+                  <option value="">{t.selectstaff || "Select reporter"}</option>
+                  {staffList.map((m) => (
+                    <option key={m.staffId} value={m.staffId}>
+                      {[m.nameEn, m.designation, m.area || (m.district && t[m.district])].filter(Boolean).join(" · ")}
+                    </option>
+                  ))}
+                </select>
+                {selectedStaff && (
+                  <div className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2 ring-1 ring-ink-line">
+                    <StaffAvatar photo={selectedStaff.photo} name={selectedStaff.nameEn} size={36} />
+                    <div className="text-sm leading-tight">
+                      <p className="font-semibold">{selectedStaff.nameEn}</p>
+                      <p className="text-ink-muted">{[selectedStaff.area, selectedStaff.district && t[selectedStaff.district]].filter(Boolean).join(", ")}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
-          <div>
-            <label className="block text-[18px] mb-2">
-              {translations.image} :
+          <div className="sm:col-span-2">
+            <label className="label-q">{t.image}</label>
+            <label className="group flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed border-ink-line bg-paper p-4 text-center transition hover:border-brand-300 hover:bg-brand-50/40">
+              {preview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview} alt="" className="max-h-72 rounded-xl object-contain" />
+              ) : (
+                <>
+                  <FiUploadCloud className="text-3xl text-brand-500" />
+                  <span className="text-sm font-semibold text-ink-soft">Click to choose a photo</span>
+                  <span className="text-xs text-ink-muted">JPG, PNG or WebP · resized automatically</span>
+                </>
+              )}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(e) => setImage(e.target.files[0] || null)} />
+              {preview && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                  <FiImage /> Change photo
+                </span>
+              )}
             </label>
-            <input
-              type="file"
-              className="w-full  p-2 rounded-md"
-              onChange={(e) => setImage(e.target.files[0])}
-              required
-            />
           </div>
+        </div>
 
-          <button
-            type="submit"
-            className="w-full bg-orange-500 text-white py-2 rounded-md"
-            disabled={loading}
-          >
-            {loading ? translations.loading : translations.submit}
-          </button>
-        </form>
-      </div>
+        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={loading}>
+          {loading ? t.loading || "Saving…" : t.submit}
+        </button>
+      </form>
     </div>
   );
 };

@@ -1,39 +1,14 @@
 "use client";
 
 import { useLanguage } from "@/context/languagecontext";
-import { Poppins } from "next/font/google";
-import { Ramabhadra } from "next/font/google";
-import { Ramaraja } from "next/font/google";
-import { Mandali } from "next/font/google";
-import { Noto_Sans_Telugu } from "next/font/google";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const ramabhadra = Ramabhadra({
-  subsets: ["latin", "telugu"],
-  weight: ["400"],
-});
-
-const mandali = Mandali({
-    subsets: ['telugu'],
-    weight:["400"]
-}) 
-
-
-
-const ramaraja = Ramaraja({
-    subsets: ["latin", "telugu"], // Specify subsets
-    weight: "400", // Specify font weight
-  });
-  
-
+// Body font follows the reading language; `data-lang` lets CSS switch the
+// headline font too (see .headline in globals.css).
 export default function FontWrapper({ children }) {
   const { language } = useLanguage();
-  const fontClass =
-    language === "te" ? mandali.className : poppins.className;
-
-  return <div className={`${fontClass}`}>{children}</div>;
+  return (
+    <div data-lang={language} className={`flex min-h-screen flex-col ${language === "te" ? "font-te" : "font-sans"}`}>
+      {children}
+    </div>
+  );
 }
