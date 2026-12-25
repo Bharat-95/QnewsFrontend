@@ -165,14 +165,8 @@ const Header = () => {
       <div className="h-1 bg-gradient-to-r from-brand-400 via-brand-600 to-brand-800" />
 
       <div className="container-q flex h-[58px] items-center gap-3 lg:h-[66px]">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Q News home">
-          <Image src={Logo} alt="Q News" width={44} height={44} priority className="h-10 w-10 rounded-xl shadow-sm ring-1 ring-ink-line lg:h-11 lg:w-11" />
-          <div className="hidden leading-tight sm:block">
-            <p className="font-display text-lg font-extrabold tracking-tight text-ink">
-              Q <span className="text-brand-600">NEWS</span>
-            </p>
-            <p className="text-[11px] font-medium text-ink-muted">{te ? "ప్రజల గొంతుక" : "Voice of People"}</p>
-          </div>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Q News home">
+          <Image src={Logo} alt="Q News" width={52} height={52} priority className="h-11 w-11 rounded-xl shadow-sm ring-1 ring-ink-line lg:h-12 lg:w-12" />
         </Link>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
