@@ -8,12 +8,13 @@ import SectionHeader from "./news/SectionHeader";
 
 // Latest Q News YouTube videos. Shows thumbnails only; the player loads when a
 // video is opened, which keeps the home page fast.
-export default function Youtube() {
+export default function Youtube({ initialVideos }) {
   const { translations: t, language } = useLanguage();
-  const [videos, setVideos] = useState(null);
+  const [videos, setVideos] = useState(Array.isArray(initialVideos) ? initialVideos : null);
   const [playing, setPlaying] = useState(null);
 
   useEffect(() => {
+    if (Array.isArray(initialVideos)) return undefined;
     let cancelled = false;
     fetch("/api/video")
       .then((res) => res.json())

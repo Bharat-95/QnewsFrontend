@@ -10,10 +10,10 @@ import { useNews } from "./news/useNews";
 
 // Top of the home page: a headline ticker, the lead story with the next
 // stories beside it, then a grid of the latest news. Refreshes every minute.
-export default function HeroHome() {
+export default function HeroHome({ initialData }) {
   const { language } = useLanguage();
   const te = language === "te";
-  const { data, loading } = useNews({ limit: 50, refreshMs: 60_000 });
+  const { data, loading } = useNews({ limit: 50, refreshMs: 60_000, initialData });
   const [lead, ...rest] = data;
   const side = rest.slice(0, 4);
   const latest = rest.slice(4, 12);

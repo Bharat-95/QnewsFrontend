@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { ROLES, errorResponse, requireAuth } from "@/lib/server/auth";
 import { NO_STORE_HEADERS, PUBLIC_CACHE_HEADERS } from "@/lib/server/cache";
 import { createNews, getAllNews, getNewsList, saveNewsImage } from "@/lib/server/news";
+import { notifyNewsApproved } from "@/lib/server/notifications";
 import { runCleanupIfDue } from "@/lib/server/retention";
 import { getStaffById, reporterSnapshot } from "@/lib/server/staff";
 
@@ -77,6 +78,11 @@ export async function POST(req) {
           : "";
 
     const data = await createNews(fields);
+    // Stories are approved on creation, so announce them to app users now
+    // (once per story; after the response is sent, so a slow push never delays it).
+    if (data?.newsId && data.status === "Approved") {
+      after(() => notifyNewsApproved(data.newsId));
+    }
     return NextResponse.json({ success: true, data });
   } catch (error) {
     return errorResponse(error, "Failed to add news");

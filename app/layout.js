@@ -21,17 +21,17 @@ export default function RootLayout({ children }) {
     <html lang="te" data-lang="te" className={fontVariables} suppressHydrationWarning>
       <head></head>
       <body>
-        {/* Google Analytics Script */}
+        {/* Analytics and ads load after the page has loaded, so they never delay the news. */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-REH7Y6Y3XH"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
 
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5147970592590624"
           crossorigin="anonymous"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
 
         <Script
@@ -52,7 +52,7 @@ export default function RootLayout({ children }) {
           async
           data-id="101474780"
           src="https://static.getclicky.com/js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
 
         <AuthBridge />

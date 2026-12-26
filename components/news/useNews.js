@@ -4,8 +4,13 @@ import { categoryNames, sortNewest } from "@/lib/site";
 
 // Loads approved news from the public list API. `category` may be a category
 // value ("Telangana") or a district; older stored names are included too.
-export function useNews({ category, sort = "latest", limit = 20, refreshMs = 0 } = {}) {
-  const [state, setState] = useState({ data: [], loading: true, error: null });
+// `initialData` (rendered on the server with the page) shows straight away;
+// the list then refreshes in the browser as before.
+export function useNews({ category, sort = "latest", limit = 20, refreshMs = 0, initialData } = {}) {
+  const [state, setState] = useState(() =>
+    Array.isArray(initialData) ? { data: initialData, loading: false, error: null } : { data: [], loading: true, error: null }
+  );
+  const hasInitial = Array.isArray(initialData);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,13 +27,13 @@ export function useNews({ category, sort = "latest", limit = 20, refreshMs = 0 }
         if (!cancelled) setState((s) => ({ ...s, loading: false, error }));
       }
     };
-    load();
+    if (!hasInitial) load();
     const timer = refreshMs ? setInterval(load, refreshMs) : null;
     return () => {
       cancelled = true;
       if (timer) clearInterval(timer);
     };
-  }, [category, sort, limit, refreshMs]);
+  }, [category, sort, limit, refreshMs, hasInitial]);
 
   return state;
 }
